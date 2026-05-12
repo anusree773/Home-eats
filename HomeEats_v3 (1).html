@@ -1,0 +1,2364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HomeEats — Fresh Home-Cooked Food</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --orange:#FF7A00;--orange-dark:#CC6200;--orange-light:#FFF0E0;
+  --bg:#FFF6E9;--white:#fff;--dark:#1a1a1a;
+  --gray1:#f5f5f5;--gray2:#e0e0e0;--gray3:#9e9e9e;--gray4:#555;
+  --green:#2E7D32;--green-light:#E8F5E9;
+  --red:#E53935;--red-light:#FFEBEE;
+  --shadow:0 2px 16px rgba(255,122,0,0.12);
+  --radius:16px;--radius-sm:10px;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#e8e8e8;min-height:100vh;display:flex;align-items:center;justify-content:center}
+#app{
+  width:420px;min-height:780px;background:var(--bg);
+  border-radius:32px;overflow:hidden;
+  box-shadow:0 20px 60px rgba(0,0,0,0.25);
+  position:relative;display:flex;flex-direction:column;
+}
+.screen{display:none;flex-direction:column;min-height:780px;background:var(--bg);flex:1}
+.screen.active{display:flex}
+
+/* SCROLLABLE BODY */
+.scroll-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.scroll-body::-webkit-scrollbar{width:3px}
+.scroll-body::-webkit-scrollbar-thumb{background:var(--gray2);border-radius:2px}
+
+/* TOP BAR */
+.topbar{
+  background:var(--white);padding:14px 18px 12px;
+  display:flex;align-items:center;gap:10px;
+  border-bottom:1px solid var(--gray2);position:sticky;top:0;z-index:20;
+}
+.topbar h2{font-size:17px;font-weight:700;color:var(--dark);flex:1}
+.back-btn{
+  background:none;border:none;cursor:pointer;
+  font-size:22px;color:var(--orange);padding:2px 6px 2px 0;
+  display:flex;align-items:center;
+}
+.badge{background:var(--orange);color:#fff;border-radius:20px;padding:2px 10px;font-size:12px;font-weight:700}
+
+/* BOTTOM NAV */
+.bottom-nav{
+  background:var(--white);border-top:1px solid var(--gray2);
+  display:flex;z-index:10;position:sticky;bottom:0;
+}
+.nav-btn{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;gap:2px;padding:10px 0 8px;
+  background:none;border:none;cursor:pointer;
+  font-size:10px;color:var(--gray3);font-weight:500;
+  transition:color 0.15s;
+}
+.nav-btn.active{color:var(--orange)}
+.nav-btn svg{width:20px;height:20px}
+
+/* HERO HEADER */
+.hero-header{
+  background:linear-gradient(135deg,var(--orange) 0%,#FF9A3C 100%);
+  padding:52px 24px 36px;text-align:center;color:#fff;
+}
+.hero-header .logo-icon{font-size:60px;margin-bottom:10px;display:block}
+.hero-header h1{font-size:32px;font-weight:800;letter-spacing:-0.5px}
+.hero-header p{font-size:14px;opacity:0.85;margin-top:6px}
+
+/* AUTH */
+.auth-body{flex:1;padding:24px 20px}
+.field-group{margin-bottom:16px}
+.field-group label{display:block;font-size:13px;font-weight:600;color:var(--gray4);margin-bottom:6px}
+.field-group input,.field-group select,.field-group textarea{
+  width:100%;padding:13px 14px;border:1.5px solid var(--gray2);
+  border-radius:var(--radius-sm);font-size:14px;background:var(--white);
+  color:var(--dark);outline:none;transition:border-color 0.2s;
+  font-family:inherit;
+}
+.field-group input:focus,.field-group select:focus,.field-group textarea:focus{border-color:var(--orange)}
+.btn-primary{
+  width:100%;padding:15px;background:var(--orange);color:#fff;
+  border:none;border-radius:var(--radius);font-size:16px;font-weight:700;
+  cursor:pointer;transition:background 0.15s;font-family:inherit;
+}
+.btn-primary:hover{background:var(--orange-dark)}
+.btn-primary:active{transform:scale(0.98)}
+.btn-secondary{
+  width:100%;padding:13px;background:var(--white);color:var(--orange);
+  border:2px solid var(--orange);border-radius:var(--radius);
+  font-size:14px;font-weight:600;cursor:pointer;margin-top:10px;font-family:inherit;
+}
+.link-text{text-align:center;margin-top:16px;font-size:13px;color:var(--gray3)}
+.link-text span{color:var(--orange);cursor:pointer;font-weight:600}
+.link-text span:hover{text-decoration:underline}
+
+/* ROLE SELECTOR */
+.role-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.role-card{
+  border:2px solid var(--gray2);border-radius:var(--radius-sm);
+  padding:16px 10px;text-align:center;cursor:pointer;
+  transition:all 0.15s;background:var(--white);
+}
+.role-card:hover{border-color:var(--orange)}
+.role-card.selected{border-color:var(--orange);background:var(--orange-light)}
+.role-card .role-icon{font-size:30px;display:block;margin-bottom:6px}
+.role-card .role-name{font-size:13px;font-weight:600;color:var(--dark)}
+
+/* HOME SCREEN */
+.home-header{background:var(--orange);padding:20px 18px 24px;color:#fff}
+.home-header .greeting{font-size:13px;opacity:0.85}
+.home-header h2{font-size:20px;font-weight:700;margin:2px 0 14px}
+.home-header-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px}
+.search-bar{
+  background:#fff;border-radius:30px;
+  display:flex;align-items:center;padding:10px 14px;gap:8px;
+}
+.search-bar input{
+  border:none;outline:none;flex:1;font-size:14px;
+  background:transparent;color:var(--dark);font-family:inherit;
+}
+.cart-btn{position:relative;background:rgba(255,255,255,0.2);border:none;cursor:pointer;border-radius:50%;width:42px;height:42px;display:flex;align-items:center;justify-content:center}
+.cart-btn svg{width:22px;height:22px;color:#fff;stroke:#fff;fill:none}
+.cart-badge-dot{
+  position:absolute;top:2px;right:2px;background:#fff;color:var(--orange);
+  border-radius:50%;width:16px;height:16px;font-size:10px;font-weight:800;
+  display:none;align-items:center;justify-content:center;
+}
+.cart-badge-dot.show{display:flex}
+
+/* CATEGORIES */
+.category-scroll{display:flex;gap:8px;overflow-x:auto;padding:0 14px 4px;margin-bottom:14px}
+.category-scroll::-webkit-scrollbar{display:none}
+.cat-btn{
+  white-space:nowrap;padding:8px 16px;border-radius:20px;
+  border:1.5px solid var(--gray2);background:var(--white);
+  font-size:13px;font-weight:600;cursor:pointer;transition:all 0.15s;color:var(--gray4);
+  font-family:inherit;
+}
+.cat-btn.active{background:var(--orange);border-color:var(--orange);color:#fff}
+
+/* FOOD GRID */
+.food-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 14px}
+.food-card{
+  background:var(--white);border-radius:var(--radius);
+  overflow:hidden;box-shadow:var(--shadow);cursor:pointer;
+  transition:transform 0.15s;
+}
+.food-card:hover{transform:scale(1.02)}
+.food-card-img{
+  width:100%;height:120px;object-fit:cover;
+  display:block;background:var(--gray1);
+}
+.food-card-img-wrap{position:relative;height:120px;overflow:hidden;background:var(--gray1)}
+.food-card-img-wrap img{width:100%;height:100%;object-fit:cover;display:block}
+.heart-btn{
+  position:absolute;top:8px;right:8px;
+  background:rgba(255,255,255,0.92);border:none;border-radius:50%;
+  width:32px;height:32px;cursor:pointer;font-size:16px;
+  display:flex;align-items:center;justify-content:center;
+  transition:transform 0.15s;
+}
+.heart-btn:hover{transform:scale(1.15)}
+.food-card-body{padding:10px 10px 12px}
+.food-card-name{font-size:13px;font-weight:700;color:var(--dark);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.food-card-cook{font-size:11px;color:var(--gray3);margin-bottom:5px}
+.food-card-meta{font-size:11px;color:var(--gray4);display:flex;align-items:center;gap:4px}
+.food-card-price{font-size:14px;font-weight:800;color:var(--orange);margin-top:5px}
+.verified-badge{
+  background:var(--green-light);color:var(--green);
+  border-radius:12px;padding:3px 8px;font-size:10px;font-weight:700;
+}
+
+/* FOOD DETAIL */
+.food-detail-img{width:100%;height:240px;object-fit:cover;display:block;background:var(--gray1)}
+.food-detail-body{padding:18px;flex:1}
+.food-detail-body h2{font-size:22px;font-weight:800;color:var(--dark)}
+.detail-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px}
+.food-detail-cook{font-size:13px;color:var(--gray3);margin:4px 0 12px}
+.meta-row{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.meta-chip{
+  background:var(--gray1);border-radius:20px;
+  padding:6px 12px;font-size:12px;font-weight:600;color:var(--gray4);
+  display:flex;align-items:center;gap:4px;
+}
+.desc-text{font-size:14px;color:var(--gray4);line-height:1.6;margin-bottom:14px}
+.ingredients-label{font-size:13px;font-weight:700;color:var(--dark);margin-bottom:8px}
+.ingredient-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.ingredient-tag{
+  background:var(--green-light);color:var(--green);
+  border-radius:20px;padding:4px 10px;font-size:11px;font-weight:600;
+}
+.safety-box{
+  background:var(--green-light);border-radius:var(--radius-sm);
+  padding:12px;margin-bottom:16px;
+  border-left:3px solid var(--green);
+}
+.safety-box p{font-size:12px;color:var(--green);margin-bottom:3px}
+.price-add-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 18px;background:var(--white);
+  border-top:1px solid var(--gray2);
+}
+.price-big{font-size:28px;font-weight:800;color:var(--orange)}
+.add-cart-btn{
+  background:var(--orange);color:#fff;border:none;
+  border-radius:24px;padding:13px 24px;font-size:15px;
+  font-weight:700;cursor:pointer;font-family:inherit;transition:background 0.15s;
+}
+.add-cart-btn:hover{background:var(--orange-dark)}
+.qty-selector{display:flex;align-items:center;gap:12px}
+.qty-btn-big{
+  width:40px;height:40px;border-radius:50%;border:none;
+  background:var(--orange-light);color:var(--orange);
+  font-size:22px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;
+}
+.qty-num-big{font-size:20px;font-weight:800;color:var(--dark);min-width:30px;text-align:center}
+
+/* CART */
+.cart-item{
+  background:var(--white);border-radius:var(--radius-sm);
+  padding:14px;margin-bottom:10px;display:flex;gap:12px;align-items:center;
+  box-shadow:var(--shadow);
+}
+.cart-item-img{width:60px;height:60px;border-radius:10px;object-fit:cover;flex-shrink:0;background:var(--gray1)}
+.cart-item-info{flex:1}
+.cart-item-name{font-size:14px;font-weight:700;color:var(--dark)}
+.cart-item-price{font-size:13px;color:var(--orange);font-weight:600}
+.qty-row{display:flex;align-items:center;gap:8px;margin-top:6px}
+.qty-btn{background:var(--gray1);border:none;border-radius:6px;width:28px;height:28px;cursor:pointer;font-size:16px;font-family:inherit;transition:background 0.1s}
+.qty-btn:hover{background:var(--gray2)}
+.qty-num{font-size:14px;font-weight:700;min-width:20px;text-align:center}
+.remove-btn{color:var(--red);background:none;border:none;cursor:pointer;font-size:20px;padding:4px}
+
+/* CART SUMMARY */
+.cart-summary{
+  background:var(--white);border-radius:var(--radius);
+  margin:10px 14px;padding:16px;box-shadow:var(--shadow);
+}
+.summary-row{display:flex;justify-content:space-between;font-size:14px;margin-bottom:8px;color:var(--gray4)}
+.summary-total{font-size:16px;font-weight:800;color:var(--dark);border-top:1px solid var(--gray2);padding-top:10px;margin-top:2px}
+
+/* PAYMENT */
+.pay-option{
+  background:var(--white);border:2px solid var(--gray2);
+  border-radius:var(--radius-sm);padding:13px 14px;
+  display:flex;align-items:center;gap:12px;cursor:pointer;transition:all 0.15s;
+  margin-bottom:8px;
+}
+.pay-option.selected{border-color:var(--orange);background:var(--orange-light)}
+.pay-option-icon{font-size:22px;width:32px;text-align:center}
+.pay-option-name{font-size:14px;font-weight:600;color:var(--dark)}
+.pay-option-desc{font-size:11px;color:var(--gray3);margin-top:2px}
+.pay-check{margin-left:auto;width:20px;height:20px;border-radius:50%;border:2px solid var(--gray2);display:flex;align-items:center;justify-content:center}
+.pay-option.selected .pay-check{background:var(--orange);border-color:var(--orange)}
+
+/* ORDERS */
+.order-card{
+  background:var(--white);border-radius:var(--radius);
+  padding:14px;margin-bottom:12px;box-shadow:var(--shadow);
+}
+.order-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.order-id{font-size:12px;color:var(--gray3);font-weight:600}
+.status-badge{padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.status-pending{background:#FFF3E0;color:#E65100}
+.status-paid{background:var(--green-light);color:var(--green)}
+.status-delivered{background:#E3F2FD;color:#1565C0}
+.status-preparing{background:#F3E5F5;color:#6A1B9A}
+.status-out{background:#E8F5E9;color:#1B5E20}
+.status-review{background:var(--red-light);color:#B71C1C}
+.order-items-text{font-size:13px;color:var(--gray4);margin-bottom:6px;line-height:1.5}
+.order-total{font-size:15px;font-weight:800;color:var(--orange);margin-bottom:10px}
+.order-actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn-small{padding:7px 14px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;border:none;font-family:inherit;transition:all 0.15s}
+.btn-outline{background:var(--white);border:1.5px solid var(--orange);color:var(--orange)}
+.btn-outline:hover{background:var(--orange-light)}
+.btn-danger{background:var(--red-light);color:#C62828}
+.btn-filled{background:var(--orange);color:#fff}
+.order-items-imgs{display:flex;gap:6px;margin-bottom:8px}
+.order-thumb{width:48px;height:48px;border-radius:8px;object-fit:cover;background:var(--gray1)}
+
+/* SUCCESS */
+.success-screen{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px;background:var(--bg)}
+.success-icon{font-size:80px;margin-bottom:20px}
+.success-screen h2{font-size:26px;font-weight:800;color:var(--dark);margin-bottom:10px;text-align:center}
+.success-screen p{font-size:14px;color:var(--gray4);text-align:center;line-height:1.6;margin-bottom:6px}
+.order-id-chip{background:var(--orange-light);color:var(--orange);font-weight:700;padding:8px 20px;border-radius:20px;font-size:15px;margin:14px 0 20px;display:inline-block}
+
+/* COOK DASHBOARD */
+.cook-header{
+  background:linear-gradient(135deg,var(--orange) 0%,#FF9A3C 100%);
+  padding:24px 18px 20px;color:#fff;
+}
+.cook-header h2{font-size:20px;font-weight:700}
+.cook-header p{font-size:13px;opacity:0.85}
+.stats-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:18px}
+.stat-card{background:var(--white);border-radius:var(--radius-sm);padding:14px 10px;text-align:center;box-shadow:var(--shadow)}
+.stat-num{font-size:22px;font-weight:800;color:var(--orange)}
+.stat-label{font-size:11px;color:var(--gray3);margin-top:2px}
+
+/* COOK MENU ITEM */
+.cook-food-item{
+  background:var(--white);border-radius:var(--radius-sm);
+  padding:12px;display:flex;gap:12px;align-items:center;
+  box-shadow:var(--shadow);margin-bottom:10px;cursor:pointer;
+}
+.cook-food-thumb{width:64px;height:64px;border-radius:10px;object-fit:cover;flex-shrink:0;background:var(--gray1)}
+.cook-food-info{flex:1}
+.cook-food-name{font-size:14px;font-weight:700;color:var(--dark)}
+.cook-food-price{font-size:12px;color:var(--orange);font-weight:600;margin-top:2px}
+.cook-food-meta{font-size:11px;color:var(--gray4);margin-top:3px}
+
+/* ADD FOOD */
+.image-upload-box{
+  border:2px dashed var(--gray2);border-radius:var(--radius);
+  height:160px;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;cursor:pointer;margin-bottom:16px;
+  background:var(--white);transition:border-color 0.15s;overflow:hidden;position:relative;
+}
+.image-upload-box:hover{border-color:var(--orange)}
+.image-upload-box img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.upload-overlay{position:absolute;inset:0;background:rgba(255,255,255,0.85);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.upload-icon{font-size:36px;margin-bottom:8px}
+.safety-check{display:flex;align-items:center;gap:10px;padding:12px 0;margin-bottom:8px}
+.safety-check input[type=checkbox]{width:18px;height:18px;accent-color:var(--green);flex-shrink:0}
+.safety-check label{font-size:14px;color:var(--dark);cursor:pointer}
+
+/* COOK ORDERS */
+.cook-order-card{background:var(--white);border-radius:var(--radius);padding:14px;margin-bottom:12px;box-shadow:var(--shadow)}
+.cook-order-customer{font-size:13px;color:var(--dark);font-weight:600;margin-bottom:4px}
+.status-pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.status-pill{
+  padding:6px 12px;border-radius:20px;font-size:12px;font-weight:600;
+  cursor:pointer;border:none;font-family:inherit;transition:all 0.15s;
+}
+.status-pill.active-pill{background:var(--orange);color:#fff}
+.status-pill.inactive-pill{background:var(--orange-light);color:var(--orange)}
+
+/* DONATION */
+.donation-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px}
+.donation-card{background:var(--white);border-radius:var(--radius);padding:14px;margin-bottom:12px;box-shadow:var(--shadow)}
+.donation-card-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.donation-card-title{font-size:15px;font-weight:700;color:var(--dark)}
+.donation-card-img{width:100%;height:120px;object-fit:cover;border-radius:var(--radius-sm);margin-bottom:10px;background:var(--gray1)}
+.location-box{
+  background:var(--green-light);border-radius:var(--radius-sm);
+  padding:10px 12px;display:flex;align-items:center;gap:8px;
+  margin-bottom:12px;cursor:pointer;transition:background 0.15s;
+}
+.location-box:hover{background:#D4EDDA}
+.ngo-action-row{display:flex;gap:8px;margin-top:10px}
+.btn-accept{background:var(--green);color:#fff;border:none;padding:9px 20px;border-radius:20px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn-decline{background:var(--red-light);color:var(--red);border:none;padding:9px 20px;border-radius:20px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+
+/* PROFILE */
+.profile-hero{background:var(--white);padding:28px 20px;text-align:center;border-bottom:1px solid var(--gray2)}
+.profile-avatar{width:80px;height:80px;border-radius:50%;background:var(--orange-light);display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 12px}
+.profile-name{font-size:20px;font-weight:800;color:var(--dark)}
+.profile-email{font-size:13px;color:var(--gray3);margin-top:4px}
+.profile-role-badge{
+  display:inline-block;background:var(--orange-light);color:var(--orange);
+  border-radius:20px;padding:4px 14px;font-size:13px;font-weight:700;margin-top:8px;
+}
+.profile-info-tile{
+  background:var(--white);padding:14px 18px;
+  display:flex;align-items:center;gap:14px;
+  border-bottom:1px solid var(--gray2);
+}
+.profile-info-icon{font-size:20px;width:32px;text-align:center}
+.profile-info-label{font-size:11px;color:var(--gray3)}
+.profile-info-value{font-size:14px;color:var(--dark);font-weight:500;margin-top:2px}
+.profile-menu-item{
+  background:var(--white);padding:15px 18px;
+  display:flex;align-items:center;gap:14px;cursor:pointer;
+  border-bottom:1px solid var(--gray2);transition:background 0.1s;
+}
+.profile-menu-item:hover{background:var(--gray1)}
+.profile-menu-item span{font-size:14px;color:var(--dark);flex:1}
+.logout-btn{
+  width:calc(100% - 32px);margin:16px;padding:14px;
+  border:2px solid var(--red);background:#fff;color:var(--red);
+  border-radius:var(--radius);font-size:15px;font-weight:700;
+  cursor:pointer;font-family:inherit;transition:all 0.15s;
+}
+.logout-btn:hover{background:var(--red-light)}
+
+/* EMPTY STATE */
+.empty-state{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px;text-align:center}
+.empty-icon{font-size:64px;margin-bottom:16px}
+.empty-state p{font-size:15px;color:var(--gray3);font-weight:500;line-height:1.5}
+
+/* TOAST */
+#toast{
+  position:fixed;bottom:100px;left:50%;transform:translateX(-50%);
+  background:rgba(26,26,26,0.92);color:#fff;
+  padding:11px 22px;border-radius:24px;font-size:13px;font-weight:600;
+  opacity:0;pointer-events:none;transition:opacity 0.3s;
+  z-index:999;white-space:nowrap;max-width:340px;text-align:center;
+}
+#toast.show{opacity:1}
+
+/* SECTION TITLE */
+.section-title{font-size:16px;font-weight:700;color:var(--dark);margin-bottom:12px}
+
+/* RATING STARS */
+.stars{color:#FFB300;font-size:13px;letter-spacing:1px}
+
+/* INPUT ROW */
+.input-row{display:flex;gap:10px}
+.input-row .field-group{flex:1}
+
+/* TABS */
+.filter-tabs{display:flex;background:var(--gray1);border-radius:24px;padding:3px;margin-bottom:14px}
+.filter-tab{flex:1;padding:7px;border-radius:20px;border:none;background:none;font-size:12px;font-weight:600;cursor:pointer;color:var(--gray3);transition:all 0.15s;font-family:inherit}
+.filter-tab.active{background:var(--white);color:var(--orange);box-shadow:0 1px 4px rgba(0,0,0,0.1)}
+
+/* DIVIDER */
+.divider{height:8px;background:var(--gray1);margin:0}
+
+/* WISHLIST INDICATOR */
+.wishlisted{color:#E53935}
+.not-wishlisted{color:var(--gray3)}
+
+/* LOADING */
+.loading-overlay{position:absolute;inset:0;background:rgba(255,255,255,0.8);display:flex;align-items:center;justify-content:center;z-index:100;border-radius:32px}
+.spinner{width:40px;height:40px;border:3px solid var(--gray2);border-top-color:var(--orange);border-radius:50%;animation:spin 0.8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* AVAILABILITY TOGGLE */
+.toggle{display:flex;align-items:center;gap:10px;padding:6px 0}
+.toggle-switch{position:relative;width:44px;height:24px;cursor:pointer}
+.toggle-switch input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;inset:0;background:var(--gray2);border-radius:24px;transition:0.3s}
+.toggle-slider:before{content:'';position:absolute;height:18px;width:18px;left:3px;bottom:3px;background:white;border-radius:50%;transition:0.3s}
+.toggle-switch input:checked + .toggle-slider{background:var(--green)}
+.toggle-switch input:checked + .toggle-slider:before{transform:translateX(20px)}
+
+/* NOTIFICATION DOT */
+.notif-dot{width:8px;height:8px;background:var(--red);border-radius:50%;display:inline-block;margin-left:4px}
+
+/* ── AI RECOMMENDATION ── */
+.ai-section{padding:0 14px;margin-bottom:4px}
+.ai-badge{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#7C3AED,#DB2777);color:#fff;font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;margin-bottom:8px}
+.rec-scroll{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
+.rec-scroll::-webkit-scrollbar{display:none}
+.rec-card{flex-shrink:0;width:150px;background:var(--white);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);cursor:pointer}
+.rec-card img{width:100%;height:90px;object-fit:cover;display:block}
+.rec-card-body{padding:8px}
+.rec-card-name{font-size:12px;font-weight:700;color:var(--dark);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rec-card-price{font-size:12px;font-weight:800;color:var(--orange);margin-top:3px}
+.rec-card-reason{font-size:10px;color:var(--gray3);margin-top:2px}
+
+/* ── DEMAND INSIGHTS ── */
+.demand-card{background:var(--white);border-radius:var(--radius);padding:14px;margin-bottom:14px;box-shadow:var(--shadow)}
+.demand-title{font-size:14px;font-weight:700;color:var(--dark);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.demand-bar-row{margin-bottom:8px}
+.demand-bar-label{display:flex;justify-content:space-between;font-size:12px;color:var(--gray4);margin-bottom:4px}
+.demand-bar-track{height:10px;background:var(--gray1);border-radius:20px;overflow:hidden}
+.demand-bar-fill{height:100%;border-radius:20px;transition:width 1s ease}
+.demand-legend{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+.demand-tag{font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px}
+
+/* ── SMART FOOD PREDICTION ── */
+.prediction-box{background:linear-gradient(135deg,#EDE9FE,#FCE7F3);border-radius:var(--radius-sm);padding:12px;margin-top:6px;border:1px solid #C4B5FD}
+.prediction-box h4{font-size:12px;font-weight:700;color:#7C3AED;margin-bottom:6px}
+.prediction-row{display:flex;justify-content:space-between;font-size:12px;color:#6D28D9;margin-bottom:3px}
+.prediction-demand{font-size:13px;font-weight:700;padding:4px 12px;border-radius:20px;display:inline-block;margin-top:4px}
+
+/* ── NGO MATCH ── */
+.ngo-match-card{background:linear-gradient(135deg,#E8F5E9,#F1F8E9);border-radius:var(--radius-sm);border:1px solid #A5D6A7;padding:12px;margin-top:10px}
+.ngo-match-title{font-size:12px;font-weight:700;color:#2E7D32;margin-bottom:8px}
+.ngo-match-item{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(0,0,0,0.05)}
+.ngo-match-item:last-child{border-bottom:none}
+.ngo-match-name{font-size:13px;font-weight:700;color:var(--dark)}
+.ngo-match-meta{font-size:11px;color:var(--gray3);margin-top:1px}
+.urgency-badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;margin-left:auto}
+.urgency-high{background:#FFEBEE;color:#C62828}
+.urgency-med{background:#FFF3E0;color:#E65100}
+
+/* ── NOTIFICATIONS SCREEN ── */
+.notif-item{background:var(--white);padding:14px 16px;border-bottom:1px solid var(--gray2);display:flex;gap:12px;align-items:flex-start;cursor:pointer;transition:background 0.1s}
+.notif-item:hover{background:var(--gray1)}
+.notif-item.unread{background:#FFF8F0}
+.notif-icon-wrap{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:18px}
+.notif-title{font-size:13px;font-weight:700;color:var(--dark)}
+.notif-body{font-size:12px;color:var(--gray4);margin-top:2px;line-height:1.4}
+.notif-time{font-size:10px;color:var(--gray3);margin-top:4px}
+
+/* ── HELP CENTER ── */
+.faq-item{background:var(--white);border-radius:var(--radius-sm);margin-bottom:8px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.06)}
+.faq-q{padding:14px 16px;font-size:14px;font-weight:600;color:var(--dark);cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:background 0.1s}
+.faq-q:hover{background:var(--gray1)}
+.faq-a{display:none;padding:0 16px 14px;font-size:13px;color:var(--gray4);line-height:1.6}
+.faq-a.open{display:block}
+.faq-chevron{transition:transform 0.2s;font-size:12px;color:var(--gray3)}
+.faq-chevron.open{transform:rotate(180deg)}
+.support-btn{background:var(--white);border:2px solid var(--orange);color:var(--orange);border-radius:var(--radius);padding:13px;font-size:14px;font-weight:700;cursor:pointer;width:100%;font-family:inherit;transition:all 0.15s;margin-bottom:12px}
+.support-btn:hover{background:var(--orange-light)}
+
+/* ── CHATBOT ── */
+.chat-bubble{max-width:80%;padding:10px 14px;border-radius:18px;font-size:13px;line-height:1.5;margin-bottom:8px}
+.chat-bubble.bot{background:var(--white);color:var(--dark);border-bottom-left-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,0.08);align-self:flex-start}
+.chat-bubble.user{background:var(--orange);color:#fff;border-bottom-right-radius:4px;align-self:flex-end}
+.chat-messages{display:flex;flex-direction:column;padding:14px;flex:1;overflow-y:auto}
+.chat-input-row{display:flex;gap:8px;padding:12px 14px;background:var(--white);border-top:1px solid var(--gray2)}
+.chat-input{flex:1;border:1.5px solid var(--gray2);border-radius:24px;padding:10px 14px;font-size:13px;outline:none;font-family:inherit}
+.chat-input:focus{border-color:var(--orange)}
+.chat-send-btn{background:var(--orange);border:none;border-radius:50%;width:40px;height:40px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.quick-replies{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 10px}
+.quick-reply-btn{border:1.5px solid var(--orange);background:var(--white);color:var(--orange);border-radius:20px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit}
+
+/* ── ABOUT SCREEN ── */
+.about-hero{background:linear-gradient(135deg,var(--orange) 0%,#FF9A3C 100%);padding:40px 24px 32px;text-align:center;color:#fff}
+.about-feat-card{background:var(--white);border-radius:var(--radius-sm);padding:14px;margin-bottom:10px;box-shadow:var(--shadow);display:flex;gap:12px;align-items:flex-start}
+.about-feat-icon{font-size:24px;flex-shrink:0}
+.about-stat-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:16px 0}
+.about-stat{background:var(--white);border-radius:var(--radius-sm);padding:14px 10px;text-align:center;box-shadow:var(--shadow)}
+
+/* ── PRIVACY SCREEN ── */
+.privacy-section-title{font-size:13px;font-weight:700;color:var(--gray3);text-transform:uppercase;letter-spacing:0.5px;padding:14px 18px 8px;background:var(--gray1)}
+.privacy-item{background:var(--white);padding:14px 18px;border-bottom:1px solid var(--gray2);display:flex;align-items:center;gap:12px}
+.privacy-item-info{flex:1}
+.privacy-item-title{font-size:14px;font-weight:600;color:var(--dark)}
+.privacy-item-sub{font-size:12px;color:var(--gray3);margin-top:2px}
+.pw-input-section{padding:14px}
+.pw-input-section h3{font-size:16px;font-weight:700;color:var(--dark);margin-bottom:14px}
+.data-usage-box{background:var(--white);border-radius:var(--radius-sm);padding:14px;margin:14px;box-shadow:var(--shadow)}
+.data-usage-row{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--gray1);font-size:13px;color:var(--gray4)}
+.data-usage-row:last-child{border-bottom:none}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <!-- TOAST -->
+  <div id="toast"></div>
+
+  <!-- ════════ SCREEN: LOGIN ════════ -->
+  <div class="screen active" id="screen-login">
+    <div class="hero-header">
+      <span class="logo-icon">🍱</span>
+      <h1>HomeEats</h1>
+      <p>Fresh home-cooked food near you</p>
+    </div>
+    <div class="auth-body scroll-body">
+      <div style="margin-bottom:20px">
+        <h2 style="font-size:22px;font-weight:800;color:var(--dark);margin-bottom:4px">Welcome back 👋</h2>
+        <p style="font-size:14px;color:var(--gray3)">Sign in to continue</p>
+      </div>
+      <div class="field-group">
+        <label>Email Address</label>
+        <input type="email" id="login-email" placeholder="you@example.com" value="customer@test.com">
+      </div>
+      <div class="field-group">
+        <label>Password</label>
+        <input type="password" id="login-pass" placeholder="••••••••" value="test1234">
+      </div>
+      <button class="btn-primary" onclick="doLogin()" style="margin-top:8px">Sign In →</button>
+      <div style="background:var(--orange-light);border-radius:10px;padding:12px;margin-top:14px">
+        <p style="font-size:12px;font-weight:700;color:var(--orange);margin-bottom:5px">Demo Accounts:</p>
+        <p style="font-size:11px;color:var(--gray4);line-height:1.7">
+          <strong>customer@test.com</strong> / cook@test.com<br>
+          <strong>organizer@test.com</strong> / ngo@test.com<br>
+          All passwords: <strong>test1234</strong>
+        </p>
+      </div>
+      <p class="link-text">Don't have an account? <span onclick="goTo('screen-register')">Register</span></p>
+    </div>
+  </div>
+
+  <!-- ════════ SCREEN: REGISTER ════════ -->
+  <div class="screen" id="screen-register">
+    <div class="hero-header" style="padding:40px 24px 28px">
+      <span class="logo-icon" style="font-size:48px">🍱</span>
+      <h1 style="font-size:26px">Join HomeEats</h1>
+      <p>Delicious home food, delivered</p>
+    </div>
+    <div class="auth-body scroll-body">
+      <div class="field-group">
+        <label>I am a...</label>
+        <div class="role-grid">
+          <div class="role-card selected" onclick="selectRole(this,'Customer')">
+            <span class="role-icon">👤</span>
+            <span class="role-name">Customer</span>
+          </div>
+          <div class="role-card" onclick="selectRole(this,'Cook')">
+            <span class="role-icon">👨‍🍳</span>
+            <span class="role-name">Home Cook</span>
+          </div>
+          <div class="role-card" onclick="selectRole(this,'Organizer')">
+            <span class="role-icon">🎪</span>
+            <span class="role-name">Event Organizer</span>
+          </div>
+          <div class="role-card" onclick="selectRole(this,'NGO')">
+            <span class="role-icon">🤝</span>
+            <span class="role-name">NGO</span>
+          </div>
+        </div>
+      </div>
+      <div class="field-group"><label>Full Name</label><input type="text" id="reg-name" placeholder="Meena Sharma"></div>
+      <div class="field-group"><label>Email Address</label><input type="email" id="reg-email" placeholder="you@example.com"></div>
+      <div class="field-group"><label>Phone Number</label><input type="tel" id="reg-phone" placeholder="+91 9876543210"></div>
+      <div class="field-group"><label>Password</label><input type="password" id="reg-pass" placeholder="Minimum 6 characters"></div>
+      <button class="btn-primary" onclick="doRegister()">Create Account →</button>
+      <p class="link-text">Already have an account? <span onclick="goTo('screen-login')">Login</span></p>
+    </div>
+  </div>
+
+  <!-- ════════ SCREEN: HOME ════════ -->
+  <div class="screen" id="screen-home">
+    <div class="home-header">
+      <div class="home-header-top">
+        <div>
+          <div class="greeting" id="home-greeting">Good afternoon 👋</div>
+          <h2 id="home-user-name">Hey, Riya!</h2>
+        </div>
+        <button class="cart-btn" onclick="switchTab(null,'screen-cart')">
+          <svg viewBox="0 0 24 24" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+          <div class="cart-badge-dot" id="cart-badge-home">0</div>
+        </button>
+      </div>
+      <div class="search-bar">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9e9e9e" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input placeholder="Search dishes, cooks..." id="search-input" oninput="filterFoods(this.value)">
+      </div>
+    </div>
+    <div class="scroll-body">
+      <div style="padding:14px 0 8px">
+        <div class="category-scroll">
+          <button class="cat-btn active" onclick="filterCat(this,'All')">All</button>
+          <button class="cat-btn" onclick="filterCat(this,'Breakfast')">Breakfast</button>
+          <button class="cat-btn" onclick="filterCat(this,'Lunch')">Lunch</button>
+          <button class="cat-btn" onclick="filterCat(this,'Dinner')">Dinner</button>
+          <button class="cat-btn" onclick="filterCat(this,'Snacks')">Snacks</button>
+          <button class="cat-btn" onclick="filterCat(this,'Sweets')">Sweets</button>
+          <button class="cat-btn" onclick="filterCat(this,'Veg')">🌿 Veg Only</button>
+        </div>
+        <!-- AI Recommendations Section -->
+        <div class="ai-section" style="margin-bottom:16px">
+          <div class="ai-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg> AI Picks for You</div>
+          <div class="rec-scroll" id="rec-scroll"></div>
+        </div>
+        <div style="padding:0 14px;margin-bottom:12px">
+          <div class="section-title">Featured Dishes</div>
+        </div>
+        <div class="food-grid" id="food-grid"></div>
+        <div style="height:20px"></div>
+      </div>
+    </div>
+    <div class="bottom-nav" id="home-nav">
+      <button class="nav-btn active" onclick="switchTab(this,'screen-home')">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Home
+      </button>
+      <button class="nav-btn" onclick="switchTab(this,'screen-orders')">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 14l-4-4 1.4-1.4L12 14.2l6.6-6.6L20 9l-8 8z"/></svg>Orders
+      </button>
+      <button class="nav-btn" onclick="switchTab(this,'screen-cart')">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96C5 16.1 6.1 17 7 17h14v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63H19c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1 1 0 0023.46 4H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg>Cart
+      </button>
+      <button class="nav-btn" onclick="switchTab(this,'screen-profile')">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>Profile
+      </button>
+    </div>
+  </div>
+
+  <!-- ════════ SCREEN: FOOD DETAIL ════════ -->
+  <div class="screen" id="screen-food-detail">
+    <div style="position:relative;flex-shrink:0">
+      <img id="detail-img" src="" alt="" class="food-detail-img">
+      <button class="back-btn" onclick="goBack()" style="position:absolute;top:14px;left:12px;background:rgba(255,255,255,0.92);border-radius:50%;width:38px;height:38px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,0.15)">←</button>
+      <button id="detail-heart" onclick="toggleWishlistDetail()" style="position:absolute;top:14px;right:12px;background:rgba(255,255,255,0.92);border:none;border-radius:50%;width:38px;height:38px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;box-shadow:0 2px 8px rgba(0,0,0,0.15)">♡</button>
+    </div>
+    <div class="scroll-body">
+      <div class="food-detail-body">
+        <div class="detail-header">
+          <h2 id="detail-name"></h2>
+          <span class="verified-badge">✓ Verified</span>
+        </div>
+        <div class="food-detail-cook" id="detail-cook"></div>
+        <div class="meta-row">
+          <div class="meta-chip" id="detail-rating"></div>
+          <div class="meta-chip" id="detail-time"></div>
+          <div class="meta-chip" id="detail-prep"></div>
+          <div class="meta-chip" id="detail-category"></div>
+        </div>
+        <p class="desc-text" id="detail-desc"></p>
+        <div class="ingredients-label">🥗 Ingredients</div>
+        <div class="ingredient-tags" id="detail-ingredients"></div>
+        <div class="safety-box">
+          <p>✅ Prepared: <strong id="detail-prepared"></strong> &nbsp;|&nbsp; Expires: <strong id="detail-expiry"></strong></p>
+          <p style="margin-top:4px">🛡️ Safety certified by HomeEats Quality Team</p>
+        </div>
+      </div>
+    </div>
+    <div class="price-add-row">
+      <div>
+        <div style="font-size:12px;color:var(--gray3);margin-bottom:2px">Price per serving</div>
+        <div class="price-big" id="detail-price"></div>
+      </div>
+      <div id="detail-cart-controls">
+        <button class="add-cart-btn" onclick="addToCartFromDetail()">Add to Cart 🛒</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════ SCREEN: CART ════════ -->
+  <div class="screen" id="screen-cart">
+    <div class="topbar">
+      <button class="back-btn" onclick="goTo('screen-home')">←</button>
+      <h2>Your Cart</h2>
+      <span class="badge" id="cart-count-badge">0</span>
+    </div>
+    <div class="scroll-body" id="cart-scroll">
+      <div id="cart-body" style="padding:14px"></div>
+      <div id="cart-summary-section" style="display:none">
+        <div class="cart-summary">
+          <div class="summary-row"><span>Subtotal</span><span id="cart-subtotal">₹0</span></div>
+          <div class="summary-row"><span>Delivery Fee</span><span>₹30</span></div>
+          <div class="summary-row"><span>Tax (5%)</span><span id="cart-tax">₹0</span></div>
+          <div class="summary-row summary-total"><span>Total</span><span id="cart-total">₹30</span></div>
+        </div>
+        <div style="padding:0 14px 14px">
+          <div class="section-title" style="margin-bottom:10px">💳 Payment Method</div>
+          <div class="pay-option selected" onclick="selectPayment(this,'cod')" id="pay-cod">
+            <span class="pay-option-icon">💵</span>
+            <div><div class="pay-option-name">Cash on Delivery</div><div class="pay-option-desc">Pay when food arrives</div></div>
+            <div class="pay-check">✓</div>
+          </div>
+          <div class="pay-option" onclick="selectPayment(this,'upi')" id="pay-upi">
+            <span class="pay-option-icon">📱</span>
+            <div><div class="pay-option-name">UPI Payment</div><div class="pay-option-desc">Google Pay, PhonePe, Paytm</div></div>
+            <div class="pay-check"></div>
+          </div>
+          <div class="pay-option" onclick="selectPayment(this,'card')" id="pay-card">
+            <span class="pay-option-icon">💳</span>
+            <div><div class="pay-option-name">Credit / Debit Card</div><div class="pay-option-desc">Visa, Mastercard, RuPay</div></div>
+            <div class="pay-check"></div>
+          </div>
+          <div style="background:var(--green-light);border-radius:10px;padding:10px 12px;margin-top:10px">
+            <p style="font-size:12px;color:var(--green);font-weight:600">🕐 Estimated delivery: 30-45 minutes</p>
+          </div>
+        </div>
+        <button class="btn-primary" onclick="placeOrder()" style="margin:0 14px 20px;width:calc(100% - 28px)">Pay Now & Place Order →</button>
+      </div>
+    </div>
+    <div class="bottom-nav">
+      <button class="nav-btn" onclick="switchTab(this,'screen-home')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Home</button>
+      <button class="nav-btn" onclick="switchTab(this,'screen-orders')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 14l-4-4 1.4-1.4L12 14.2l6.6-6.6L20 9l-8 8z"/></svg>Orders</button>
+      <button class="nav-btn active" onclick="switchTab(this,'screen-cart')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96C5 16.1 6.1 17 7 17h14v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63H19c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1 1 0 0023.46 4H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg>Cart</button>
+      <button class="nav-btn" onclick="switchTab(this,'screen-profile')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>Profile</button>
+    </div>
+  </div>
+
+  <!-- ════════ SCREEN: ORDER SUCCESS ════════ -->
+  <div class="screen" id="screen-order-success">
+    <div class="success-screen">
+      <div style="font-size:80px;margin-bottom:16px">🎉</div>
+      <h2 style="font-size:26px;font-weight:800;color:var(--dark);margin-bottom:10px">Order Placed!</h2>
+      <div class="order-id-chip" id="success-order-id">#HE247</div>
+      <p id="success-msg" style="font-size:14px;color:var(--gray4);text-align:center;line-height:1.7;margin-bottom:24px">Your food is being prepared.</p>
+      <div style="background:var(--green-light);border-radius:14px;padding:14px 20px;margin-bottom:24px;width:100%;text-align:center">
+        <p style="font-size:13px;color:var(--green);font-weight:600">⏱ Estimated delivery: 30-45 mins</p>
+        <p style="font-size:12px;color:var(--green);margin-top:4px">Your cook has been notified!</p>
+      </div>
+      <button class="btn-primary" onclick="goTo('screen-orders')" style="margin-bottom:10px">Track My Order 📍</button>
+      <button class="btn-secondary" onclick="goTo('screen-home')">Order More Food</button>
+    </div>
+  </div>
+
+  <!-- ════════ SCREEN: ORDERS ════════ -->
+  <div class="screen" id="screen-orders">
+    <div class="topbar"><h2>My Orders</h2></div>
+    <div class="scroll-body" style="padding:14px">
+      <div class="filter-tabs" style="margin-bottom:14px">
+        <button class="filter-tab active" onclick="filterOrders(this,'all')">All</button>
+        <button class="filter-tab" onclick="filterOrders(this,'active')">Active</button>
+        <button class="filter-tab" onclick="filterOrders(this,'delivered')">Delivered</button>
+      </div>
+      <div id="orders-list"></div>
+    </div>
+    <div class="bottom-nav">
+      <button class="nav-btn" onclick="switchTab(this,'screen-home')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Home</button>
+      <button class="nav-btn active" onclick="switchTab(this,'screen-orders')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 14l-4-4 1.4-1.4L12 14.2l6.6-6.6L20 9l-8 8z"/></svg>Orders</button>
+      <button class="nav-btn" onclick="switchTab(this,'screen-cart')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96C5 16.1 6.1 17 7 17h14v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63H19c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1 1 0 0023.46 4H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg>Cart</button>
+      <button class="nav-btn" onclick="switchTab(this,'screen-profile')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>Profile</button>
+    </div>
+  </div>
+
+  <!-- ════════ SCREEN: WISHLIST ════════ -->
+  <div class="screen" id="screen-wishlist">
+    <div class="topbar">
+      <button class="back-btn" onclick="goBack()">←</button>
+      <h2>My Wishlist ❤️</h2>
+    </div>
+    <div class="scroll-body" style="padding:14px">
+      <div class="food-grid" id="wishlist-grid"></div>
+      <div style="height:20px"></div>
+    </div>
+  </div>
+
+  <!-- ════════ SCREEN: COOK DASHBOARD ════════ -->
+  <div class="screen" id="screen-cook-dashboard">
+    <div class="cook-header">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+        <div style="width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:26px">👨‍🍳</div>
+        <div>
+          <p style="font-size:13px;opacity:0.8">Cook Dashboard</p>
+          <h2 id="cook-name">Meena Aunty</h2>
+        </div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-num" id="cook-dishes">8</div><div class="stat-label">Dishes</div></div>
+        <div class="stat-card"><div class="stat-num" id="cook-orders-count">24</div><div class="stat-label">Orders</div></div>
+        <div class="stat-card"><div class="stat-num" id="cook-earnings">₹4.2k</div><div class="stat-label">Earnings</div></div>
+      </div>
+    </div>
+    <div class="scroll-body" style="padding:14px">
+      <button class="btn-primary" onclick="goTo('screen-add-food')" style="margin-bottom:16px">+ Add New Dish</button>
+      <!-- AI Demand Insights -->
+      <div class="demand-card">
+        <div class="demand-title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          <span style="color:#7C3AED">Demand Insights Today</span>
+        </div>
+        <div id="demand-bars"></div>
+        <div class="demand-legend" id="demand-legend"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div class="section-title" style="margin:0">🍽️ My Menu</div>
+        <div class="toggle">
+          <label class="toggle-switch"><input type="checkbox" checked id="availability-toggle"><div class="toggle-slider"></div></label>
+          <span style="font-size:12px;color:var(--gray4)">Available</span>
+        </div>
+      </div>
+      <div id="cook-menu-list"></div>
+    </div>
+    <div class="bottom-nav">
+      <button class="nav-btn active" onclick="switchTab(this,'screen-cook-dashboard')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>Dashboard</button>
+      <button class="nav-btn" onclick="switchTab(this,'screen-cook-orders')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 14l-4-4 1.4-1.4L12 14.2l6.6-6.6L20 9l-8 8z"/></svg>Orders</button>
+      <button class="nav-btn" onclick="switchTab(this,'screen-profile')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>Profile</button>
+    </div>
+  </div>
+
+  <!-- ════════ SCREEN: ADD FOOD ════════ -->
+  <div class="screen" id="screen-add-food">
+    <div class="topbar">
+      <button class="back-btn" onclick="goBack()">←</button>
+      <h2>Add New Dish</h2>
+    </div>
+    <div class="scroll-body" style="padding:16px">
+      <div class="image-upload-box" onclick="simulateFoodImageUpload()" id="food-upload-box">
+        <img id="food-preview-img" src="" alt="" style="display:none">
+        <div class="upload-overlay" id="food-upload-overlay">
+          <div class="upload-icon">📸</div>
+          <p style="font-size:13px;color:var(--gray3);text-align:center">Tap to upload food photo<br><span style="font-size:11px">JPG, PNG up to 5MB</span></p>
+        </div>
+      </div>
+      <div class="field-group"><label>Dish Name *</label><input type="text" id="food-name-input" placeholder="e.g. Chicken Biryani" oninput="predictDishInfo(this.value)"></div>
+      <div id="dish-prediction-box" style="display:none" class="prediction-box">
+        <h4>AI Price &amp; Demand Prediction</h4>
+        <div class="prediction-row"><span>Suggested Price Range</span><span id="pred-price" style="font-weight:700;color:#7C3AED">—</span></div>
+        <div class="prediction-row"><span>Expected Orders / Day</span><span id="pred-orders" style="font-weight:700;color:#7C3AED">—</span></div>
+        <div><span class="prediction-demand" id="pred-demand-badge">—</span></div>
+      </div>
+      <div class="field-group"><label>Description</label><textarea id="food-desc-input" rows="3" placeholder="Tell customers about this dish..." style="resize:none"></textarea></div>
+      <div class="input-row">
+        <div class="field-group">
+          <label>Category *</label>
+          <select id="food-cat-input">
+            <option>Breakfast</option><option selected>Lunch</option>
+            <option>Dinner</option><option>Snacks</option><option>Sweets</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Price (₹) *</label>
+          <input type="number" id="food-price-input" placeholder="120" min="1">
+        </div>
+      </div>
+      <div class="input-row">
+        <div class="field-group"><label>Prep Time</label><input type="text" id="food-prep-input" placeholder="30 min" value="30 min"></div>
+        <div class="field-group"><label>Delivery Time</label><input type="text" id="food-delivery-input" placeholder="45 min" value="45 min"></div>
+      </div>
+      <div class="field-group"><label>Ingredients (comma-separated)</label><input type="text" id="food-ingredients-input" placeholder="Rice, Chicken, Saffron, Onion"></div>
+      <div class="field-group">
+        <label>Serves (Portions)</label>
+        <select id="food-serves-input">
+          <option value="1">1 person</option><option value="2" selected>2 persons</option>
+          <option value="3">3 persons</option><option value="4">4 persons</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label>Diet Type</label>
+        <select id="food-diet-input">
+          <option value="Non-Veg">Non-Veg 🍗</option>
+          <option value="Veg">Vegetarian 🌿</option>
+          <option value="Vegan">Vegan 🌱</option>
+        </select>
+      </div>
+      <div class="safety-check">
+        <input type="checkbox" id="safety-cert" style="accent-color:var(--green)">
+        <label for="safety-cert">I confirm this food meets hygiene & safety standards set by HomeEats</label>
+      </div>
+      <button class="btn-primary" onclick="saveFoodItem()" style="margin-top:8px;margin-bottom:24px">Add to Menu 🎉</button>
+    </div>
+  </div>
+
+  <!-- ════════ SCREEN: COOK ORDERS ════════ -->
+  <div class="screen" id="screen-cook-orders">
+    <div class="topbar"><h2>Incoming Orders</h2><span class="badge" id="new-orders-badge" style="display:none">New!</span></div>
+    <div class="scroll-body" style="padding:14px">
+      <div id="cook-orders-list"></div>
+    </div>
+    <div class="bottom-nav">
+      <button class="nav-btn" onclick="switchTab(this,'screen-cook-dashboard')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>Dashboard</button>
+      <button class="nav-btn active" onclick="switchTab(this,'screen-cook-orders')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 14l-4-4 1.4-1.4L12 14.2l6.6-6.6L20 9l-8 8z"/></svg>Orders</button>
+      <button class="nav-btn" onclick="switchTab(this,'screen-profile')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>Profile</button>
+    </div>
+  </div>
+
+  <!-- ════════ SCREEN: ORGANIZER ════════ -->
+  <div class="screen" id="screen-organizer">
+    <div class="cook-header" style="background:linear-gradient(135deg,#7B1FA2 0%,#9C27B0 100%)">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+        <div style="width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:26px">🎪</div>
+        <div>
+          <p style="font-size:13px;opacity:0.8">Event Organizer</p>
+          <h2>Donate Surplus Food</h2>
+        </div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-num" id="org-total">3</div><div class="stat-label">Submitted</div></div>
+        <div class="stat-card"><div class="stat-num" id="org-accepted">2</div><div class="stat-label">Accepted</div></div>
+        <div class="stat-card"><div class="stat-num" id="org-pending">1</div><div class="stat-label">Pending</div></div>
+      </div>
+    </div>
+    <div class="scroll-body" style="padding:14px">
+      <div class="section-title" style="margin-bottom:12px">📦 New Donation Request</div>
+      <div class="image-upload-box" onclick="simulateDonationImageUpload()" id="donation-upload-box">
+        <img id="donation-preview-img" src="" alt="" style="display:none">
+        <div class="upload-overlay" id="donation-upload-overlay">
+          <div class="upload-icon">📸</div>
+          <p style="font-size:13px;color:var(--gray3);text-align:center">Upload food photo<br><span style="font-size:11px">Helps NGOs identify the food</span></p>
+        </div>
+      </div>
+      <div class="field-group"><label>Event Name *</label><input type="text" id="org-event-name" placeholder="e.g. Tech Summit 2025 Reception"></div>
+      <div class="field-group"><label>Food Description *</label><textarea id="org-food-desc" rows="2" placeholder="e.g. Biryani, Dal, Rotis, Desserts..." style="resize:none"></textarea></div>
+      <div class="input-row">
+        <div class="field-group"><label>Quantity / Servings *</label><input type="text" id="org-quantity" placeholder="e.g. 50 plates"></div>
+        <div class="field-group"><label>Pickup Time</label><input type="text" id="org-time" placeholder="e.g. 8:00 PM"></div>
+      </div>
+      <div class="location-box" onclick="fetchDonationLocation()" id="donation-loc-box">
+        <span style="font-size:20px">📍</span>
+        <div>
+          <p style="font-size:12px;color:var(--green);font-weight:600" id="donation-loc-text">Tap to get current location</p>
+          <span style="font-size:11px;color:var(--green);opacity:0.8" id="donation-coords"></span>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="submitDonation()" style="margin-bottom:16px">Submit Donation Request</button>
+      <!-- Smart NGO Match -->
+      <div class="ngo-match-card" id="org-ngo-match">
+        <div class="ngo-match-title">Smart NGO Match — Best near you</div>
+        <div id="org-ngo-match-list"></div>
+      </div>
+      <div class="divider"></div>
+      <div style="padding-top:14px">
+        <div class="section-title" style="margin-bottom:12px">📋 My Requests</div>
+        <div id="org-requests-list"></div>
+      </div>
+    </div>
+    <div class="bottom-nav">
+      <button class="nav-btn active" onclick="switchTab(this,'screen-organizer')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>Donations</button>
+      <button class="nav-btn" onclick="switchTab(this,'screen-profile')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>Profile</button>
+    </div>
+  </div>
+
+  <!-- ════════ SCREEN: NGO ════════ -->
+  <div class="screen" id="screen-ngo">
+    <div class="cook-header" style="background:linear-gradient(135deg,#1B5E20 0%,#2E7D32 100%)">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+        <div style="width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:26px">🤝</div>
+        <div>
+          <p style="font-size:13px;opacity:0.8">NGO Dashboard</p>
+          <h2>Food Requests</h2>
+        </div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-num" style="color:var(--green)" id="ngo-pending-count">3</div><div class="stat-label">Pending</div></div>
+        <div class="stat-card"><div class="stat-num" style="color:var(--green)" id="ngo-accepted-count">7</div><div class="stat-label">Accepted</div></div>
+        <div class="stat-card"><div class="stat-num" style="color:var(--green)" id="ngo-meals-count">340</div><div class="stat-label">Meals</div></div>
+      </div>
+    </div>
+    <div class="scroll-body" style="padding:14px">
+      <!-- Smart Match Panel -->
+      <div class="ngo-match-card" style="margin-bottom:12px">
+        <div class="ngo-match-title">Auto-Matched Incoming Donations</div>
+        <div id="ngo-smart-match-list"></div>
+      </div>
+      <div class="filter-tabs" style="margin-bottom:12px">
+        <button class="filter-tab active" onclick="filterNGO(this,'pending')">Pending</button>
+        <button class="filter-tab" onclick="filterNGO(this,'accepted')">Accepted</button>
+        <button class="filter-tab" onclick="filterNGO(this,'all')">All</button>
+      </div>
+      <div id="ngo-requests-list"></div>
+    </div>
+    <div class="bottom-nav">
+      <button class="nav-btn active" onclick="switchTab(this,'screen-ngo')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>Requests</button>
+      <button class="nav-btn" onclick="switchTab(this,'screen-profile')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>Profile</button>
+    </div>
+  </div>
+
+  <!-- ════════ SCREEN: PROFILE ════════ -->
+  <div class="screen" id="screen-profile">
+    <div class="topbar"><h2>My Profile</h2></div>
+    <div class="scroll-body">
+      <div class="profile-hero">
+        <div class="profile-avatar" id="profile-avatar">👤</div>
+        <div class="profile-name" id="profile-name">Riya Sharma</div>
+        <div class="profile-email" id="pf-email">riya@example.com</div>
+        <div class="profile-role-badge" id="profile-role-badge">Customer</div>
+        <div style="display:flex;gap:20px;justify-content:center;margin-top:14px">
+          <div style="text-align:center"><div style="font-size:18px;font-weight:800;color:var(--orange)" id="pf-orders">0</div><div style="font-size:11px;color:var(--gray3)">Orders</div></div>
+          <div style="text-align:center"><div style="font-size:18px;font-weight:800;color:var(--orange)" id="pf-wishlist-count">0</div><div style="font-size:11px;color:var(--gray3)">Wishlist</div></div>
+          <div style="text-align:center"><div style="font-size:18px;font-weight:800;color:var(--orange)">4.9</div><div style="font-size:11px;color:var(--gray3)">Rating</div></div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="profile-info-tile">
+        <div class="profile-info-icon">📧</div>
+        <div><div class="profile-info-label">Email</div><div class="profile-info-value" id="pf-email-val">—</div></div>
+      </div>
+      <div class="profile-info-tile">
+        <div class="profile-info-icon">📱</div>
+        <div><div class="profile-info-label">Phone</div><div class="profile-info-value" id="pf-phone">Not set</div></div>
+      </div>
+      <div class="profile-info-tile">
+        <div class="profile-info-icon">📍</div>
+        <div style="flex:1"><div class="profile-info-label">Location</div><div class="profile-info-value" id="pf-location">Not set</div></div>
+        <button onclick="fetchGPSLocation()" style="background:var(--orange-light);color:var(--orange);border:none;border-radius:20px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">📍 Update</button>
+      </div>
+      <div class="profile-info-tile">
+        <div class="profile-info-icon">🗺️</div>
+        <div><div class="profile-info-label">Coordinates</div><div class="profile-info-value" id="pf-coords">—</div></div>
+      </div>
+      <div class="divider" style="margin:8px 0"></div>
+      <div class="profile-menu-item" onclick="goTo('screen-wishlist')"><span>🤍 My Wishlist</span><span style="color:var(--gray3)">›</span></div>
+      <div class="profile-menu-item" onclick="goTo('screen-notifications')"><span>🔔 Notifications <span class="notif-dot"></span></span><span style="color:var(--gray3)">›</span></div>
+      <div class="profile-menu-item" onclick="goTo('screen-privacy')"><span>🔒 Privacy &amp; Security</span><span style="color:var(--gray3)">›</span></div>
+      <div class="profile-menu-item" onclick="goTo('screen-help')"><span>❓ Help &amp; Support</span><span style="color:var(--gray3)">›</span></div>
+      <div class="profile-menu-item" onclick="goTo('screen-about')"><span>ℹ️ About HomeEats</span><span style="color:var(--gray3)">›</span></div>
+      <div class="divider" style="margin:8px 0"></div>
+      <button class="logout-btn" onclick="logout()">↩️ Logout</button>
+      <div style="height:24px"></div>
+    </div>
+    <div class="bottom-nav" id="profile-nav">
+      <button class="nav-btn" id="profile-nav-home" onclick="switchTab(this,'screen-home')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Home</button>
+      <button class="nav-btn" id="profile-nav-orders" onclick="switchTab(this,'screen-orders')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 14l-4-4 1.4-1.4L12 14.2l6.6-6.6L20 9l-8 8z"/></svg>Orders</button>
+      <button class="nav-btn" id="profile-nav-cart" onclick="switchTab(this,'screen-cart')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96C5 16.1 6.1 17 7 17h14v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63H19c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1 1 0 0023.46 4H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg>Cart</button>
+      <button class="nav-btn active" onclick="switchTab(this,'screen-profile')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>Profile</button>
+    </div>
+  </div>
+
+  <!-- ════════ SCREEN: NOTIFICATIONS ════════ -->
+  <div class="screen" id="screen-notifications">
+    <div class="topbar">
+      <button class="back-btn" onclick="goBack()">←</button>
+      <h2>Notifications</h2>
+      <button onclick="markAllRead()" style="background:none;border:none;color:var(--orange);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">Mark all read</button>
+    </div>
+    <div class="scroll-body" id="notif-list"></div>
+  </div>
+
+  <!-- ════════ SCREEN: HELP CENTER ════════ -->
+  <div class="screen" id="screen-help">
+    <div class="topbar">
+      <button class="back-btn" onclick="goBack()">←</button>
+      <h2>Help Center</h2>
+    </div>
+    <div class="scroll-body" style="padding:14px">
+      <div style="background:linear-gradient(135deg,var(--orange),#FF9A3C);border-radius:var(--radius);padding:18px;margin-bottom:18px;text-align:center;color:#fff">
+        <div style="font-size:28px;margin-bottom:6px">💬</div>
+        <div style="font-size:16px;font-weight:700">How can we help?</div>
+        <div style="font-size:12px;opacity:0.85;margin-top:4px">Search FAQs or chat with support</div>
+      </div>
+      <!-- Chat with Support -->
+      <button class="support-btn" onclick="goTo('screen-chatbot')">Chat with Support</button>
+      <button class="support-btn" onclick="toast('Calling support: 1800-HOME-EATS')" style="background:var(--green-light);border-color:var(--green);color:var(--green)">Call Support: 1800-HOME-EATS</button>
+
+      <div class="section-title" style="margin-bottom:10px">Frequently Asked Questions</div>
+
+      <div style="margin-bottom:8px">
+        <div style="font-size:12px;font-weight:700;color:var(--orange);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px">Delivery</div>
+        <div class="faq-item"><div class="faq-q" onclick="toggleFAQ(this)">How long does delivery take? <span class="faq-chevron">▾</span></div><div class="faq-a">Most orders are delivered in 30–45 minutes depending on the cook's location and traffic. You can track your order in real time from My Orders.</div></div>
+        <div class="faq-item"><div class="faq-q" onclick="toggleFAQ(this)">Can I schedule delivery in advance? <span class="faq-chevron">▾</span></div><div class="faq-a">Yes! When placing an order, tap "Schedule" to choose a delivery time up to 2 days in advance. The cook will confirm availability within an hour.</div></div>
+        <div class="faq-item"><div class="faq-q" onclick="toggleFAQ(this)">What if my delivery is late? <span class="faq-chevron">▾</span></div><div class="faq-a">If your delivery exceeds 60 minutes without updates, contact support via the chat button above. We offer a HomeEats credit for delays beyond our control.</div></div>
+      </div>
+
+      <div style="margin-bottom:8px">
+        <div style="font-size:12px;font-weight:700;color:var(--orange);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px">Payment</div>
+        <div class="faq-item"><div class="faq-q" onclick="toggleFAQ(this)">What payment methods do you accept? <span class="faq-chevron">▾</span></div><div class="faq-a">We accept Cash on Delivery, UPI (Google Pay, PhonePe, Paytm), and Credit/Debit Cards (Visa, Mastercard, RuPay). All online payments are secured with 256-bit encryption.</div></div>
+        <div class="faq-item"><div class="faq-q" onclick="toggleFAQ(this)">When will I get my refund? <span class="faq-chevron">▾</span></div><div class="faq-a">Refunds are processed within 5–7 business days to your original payment method. For UPI payments, refunds typically appear within 48 hours.</div></div>
+      </div>
+
+      <div style="margin-bottom:8px">
+        <div style="font-size:12px;font-weight:700;color:var(--orange);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px">Cancellations</div>
+        <div class="faq-item"><div class="faq-q" onclick="toggleFAQ(this)">Can I cancel my order? <span class="faq-chevron">▾</span></div><div class="faq-a">You can cancel within 5 minutes of placing an order for a full refund. After that, cancellations are only possible if the cook hasn't started preparing yet.</div></div>
+        <div class="faq-item"><div class="faq-q" onclick="toggleFAQ(this)">What if my food quality is not good? <span class="faq-chevron">▾</span></div><div class="faq-a">Tap the "Report" button on your order within 2 hours of delivery. Our team reviews all reports and may offer a refund or replacement at our discretion.</div></div>
+      </div>
+      <div style="height:20px"></div>
+    </div>
+  </div>
+
+  <!-- ════════ SCREEN: CHATBOT ════════ -->
+  <div class="screen" id="screen-chatbot">
+    <div class="topbar">
+      <button class="back-btn" onclick="goBack()">←</button>
+      <h2>HomeEats Support</h2>
+      <span style="font-size:11px;background:var(--green-light);color:var(--green);padding:3px 10px;border-radius:20px;font-weight:700">Online</span>
+    </div>
+    <div class="chat-messages" id="chat-messages">
+      <div class="chat-bubble bot">Hi! I'm HomeEats Assistant. How can I help you today?</div>
+      <div class="chat-bubble bot">You can ask me about orders, payments, delivery, or anything else!</div>
+    </div>
+    <div class="quick-replies" id="quick-replies">
+      <button class="quick-reply-btn" onclick="sendQuickReply('Track my order')">Track my order</button>
+      <button class="quick-reply-btn" onclick="sendQuickReply('Refund status')">Refund status</button>
+      <button class="quick-reply-btn" onclick="sendQuickReply('Cancel order')">Cancel order</button>
+      <button class="quick-reply-btn" onclick="sendQuickReply('Report an issue')">Report an issue</button>
+    </div>
+    <div class="chat-input-row">
+      <input class="chat-input" id="chat-input" placeholder="Type your message..." onkeydown="if(event.key==='Enter')sendChatMsg()">
+      <button class="chat-send-btn" onclick="sendChatMsg()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ════════ SCREEN: ABOUT HOMEEATS ════════ -->
+  <div class="screen" id="screen-about">
+    <div class="topbar">
+      <button class="back-btn" onclick="goBack()">←</button>
+      <h2>About HomeEats</h2>
+    </div>
+    <div class="scroll-body">
+      <div class="about-hero">
+        <img src="https://images.unsplash.com/photo-1547592180-85f173990554?w=400&h=200&fit=crop" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:3px solid rgba(255,255,255,0.5);margin-bottom:12px">
+        <div style="font-size:24px;font-weight:800;letter-spacing:-0.5px">HomeEats</div>
+        <div style="font-size:13px;opacity:0.85;margin-top:4px">Bringing home kitchens to your table</div>
+      </div>
+      <div style="padding:16px">
+        <div class="about-stat-row">
+          <div class="about-stat"><div style="font-size:20px;font-weight:800;color:var(--orange)">1,200+</div><div style="font-size:11px;color:var(--gray3);margin-top:2px">Home Cooks</div></div>
+          <div class="about-stat"><div style="font-size:20px;font-weight:800;color:var(--orange)">48k+</div><div style="font-size:11px;color:var(--gray3);margin-top:2px">Meals Served</div></div>
+          <div class="about-stat"><div style="font-size:20px;font-weight:800;color:var(--orange)">85+</div><div style="font-size:11px;color:var(--gray3);margin-top:2px">NGOs Partnered</div></div>
+        </div>
+
+        <div class="section-title" style="margin-bottom:10px">Our Mission</div>
+        <div style="background:var(--white);border-radius:var(--radius-sm);padding:16px;margin-bottom:14px;box-shadow:var(--shadow)">
+          <p style="font-size:14px;color:var(--gray4);line-height:1.7">HomeEats connects talented home cooks with food lovers — delivering authentic, nutritious, home-cooked meals right to your door. We believe food is love, and every meal tells a story.</p>
+          <p style="font-size:14px;color:var(--gray4);line-height:1.7;margin-top:10px">We also partner with local NGOs to ensure surplus food from events and restaurants reaches those who need it most — turning food waste into meals for the underprivileged.</p>
+        </div>
+
+        <div class="section-title" style="margin-bottom:10px">Key Features</div>
+        <div class="about-feat-card">
+          <img src="https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=80&h=80&fit=crop" style="width:48px;height:48px;border-radius:10px;object-fit:cover">
+          <div><div style="font-size:14px;font-weight:700;color:var(--dark);margin-bottom:3px">Authentic Home Food</div><div style="font-size:12px;color:var(--gray4)">Order fresh meals prepared by verified home cooks in your neighborhood. No preservatives, no restaurants — just love.</div></div>
+        </div>
+        <div class="about-feat-card">
+          <img src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=80&h=80&fit=crop" style="width:48px;height:48px;border-radius:10px;object-fit:cover">
+          <div><div style="font-size:14px;font-weight:700;color:var(--dark);margin-bottom:3px">NGO Food Donation Network</div><div style="font-size:12px;color:var(--gray4)">Event organizers can donate surplus food directly to our NGO network, reducing waste and feeding thousands.</div></div>
+        </div>
+        <div class="about-feat-card">
+          <img src="https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=80&h=80&fit=crop" style="width:48px;height:48px;border-radius:10px;object-fit:cover">
+          <div><div style="font-size:14px;font-weight:700;color:var(--dark);margin-bottom:3px">AI-Powered Recommendations</div><div style="font-size:12px;color:var(--gray4)">Our smart engine learns your taste and suggests meals you'll love — personalised every single day.</div></div>
+        </div>
+        <div class="about-feat-card">
+          <img src="https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=80&h=80&fit=crop" style="width:48px;height:48px;border-radius:10px;object-fit:cover">
+          <div><div style="font-size:14px;font-weight:700;color:var(--dark);margin-bottom:3px">Cook Empowerment</div><div style="font-size:12px;color:var(--gray4)">Home cooks earn fair wages, build loyal customer bases, and gain AI demand insights to cook smarter.</div></div>
+        </div>
+
+        <div style="text-align:center;padding:16px 0;color:var(--gray3);font-size:12px">
+          <div style="font-weight:700;color:var(--dark);margin-bottom:4px">HomeEats v3.0</div>
+          Made with love in Hyderabad, India
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════ SCREEN: PRIVACY & SECURITY ════════ -->
+  <div class="screen" id="screen-privacy">
+    <div class="topbar">
+      <button class="back-btn" onclick="goBack()">←</button>
+      <h2>Privacy &amp; Security</h2>
+    </div>
+    <div class="scroll-body">
+      <div class="privacy-section-title">Data Usage</div>
+      <div class="data-usage-box">
+        <div class="data-usage-row">
+          <span style="font-size:18px;flex-shrink:0">📧</span>
+          <div><strong style="color:var(--dark)">Email Address</strong><br>Used for account login, order confirmations, and service updates. Never shared with third parties.</div>
+        </div>
+        <div class="data-usage-row">
+          <span style="font-size:18px;flex-shrink:0">📍</span>
+          <div><strong style="color:var(--dark)">Location Data</strong><br>Used to find nearby cooks and calculate delivery distances. Stored only during active sessions.</div>
+        </div>
+        <div class="data-usage-row">
+          <span style="font-size:18px;flex-shrink:0">🧾</span>
+          <div><strong style="color:var(--dark)">Order History</strong><br>Used to improve recommendations and provide customer support. Retained for 24 months.</div>
+        </div>
+        <div class="data-usage-row">
+          <span style="font-size:18px;flex-shrink:0">💳</span>
+          <div><strong style="color:var(--dark)">Payment Info</strong><br>We do not store card details. Payments are processed by certified PCI-DSS payment gateways.</div>
+        </div>
+      </div>
+
+      <div class="privacy-section-title">Notification Preferences</div>
+      <div class="privacy-item">
+        <div class="privacy-item-info"><div class="privacy-item-title">Order Updates</div><div class="privacy-item-sub">Delivery status, cook notifications</div></div>
+        <label class="toggle-switch"><input type="checkbox" checked id="toggle-orders"><div class="toggle-slider"></div></label>
+      </div>
+      <div class="privacy-item">
+        <div class="privacy-item-info"><div class="privacy-item-title">Offers &amp; Promotions</div><div class="privacy-item-sub">Deals, discounts, seasonal offers</div></div>
+        <label class="toggle-switch"><input type="checkbox" checked id="toggle-offers"><div class="toggle-slider"></div></label>
+      </div>
+      <div class="privacy-item">
+        <div class="privacy-item-info"><div class="privacy-item-title">NGO Updates</div><div class="privacy-item-sub">Donation confirmations, impact reports</div></div>
+        <label class="toggle-switch"><input type="checkbox" checked id="toggle-ngo"><div class="toggle-slider"></div></label>
+      </div>
+      <div class="privacy-item">
+        <div class="privacy-item-info"><div class="privacy-item-title">Recommendations</div><div class="privacy-item-sub">Personalized food suggestions</div></div>
+        <label class="toggle-switch"><input type="checkbox" checked id="toggle-recs"><div class="toggle-slider"></div></label>
+      </div>
+
+      <div class="privacy-section-title">Security</div>
+      <div class="pw-input-section">
+        <h3>Change Password</h3>
+        <div class="field-group"><label>Current Password</label><input type="password" id="pw-current" placeholder="••••••••"></div>
+        <div class="field-group"><label>New Password</label><input type="password" id="pw-new" placeholder="Min. 8 characters"></div>
+        <div class="field-group"><label>Confirm New Password</label><input type="password" id="pw-confirm" placeholder="Re-enter new password"></div>
+        <button class="btn-primary" onclick="changePassword()" style="margin-top:8px">Update Password</button>
+        <div style="height:10px"></div>
+        <button class="btn-secondary" onclick="toast('Two-factor authentication enabled via SMS')" style="width:100%;margin-top:0">Enable Two-Factor Authentication</button>
+        <div style="margin-top:12px;padding:10px 12px;background:var(--red-light);border-radius:10px;cursor:pointer" onclick="toast('All sessions cleared. Please log in again.')">
+          <div style="font-size:13px;font-weight:700;color:var(--red)">Sign Out of All Devices</div>
+          <div style="font-size:11px;color:#B71C1C;margin-top:2px">Logs you out from all active sessions</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end #app -->
+<script>
+// ══════════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════════
+
+const FOOD_IMAGES = {
+  biryani:'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=400&h=280&fit=crop&auto=format',
+  dal:'https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=400&h=280&fit=crop&auto=format',
+  dosa:'https://images.unsplash.com/photo-1630383249896-424e482df921?w=400&h=280&fit=crop&auto=format',
+  palak:'https://images.unsplash.com/photo-1574484284002-952d92456975?w=400&h=280&fit=crop&auto=format',
+  paratha:'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=400&h=280&fit=crop&auto=format',
+  gulab:'https://images.unsplash.com/photo-1571167530149-c1105da4e717?w=400&h=280&fit=crop&auto=format',
+  samosa:'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=400&h=280&fit=crop&auto=format',
+  rajma:'https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=400&h=280&fit=crop&auto=format',
+  chole:'https://images.unsplash.com/photo-1606491956689-2ea866880c84?w=400&h=280&fit=crop&auto=format',
+  idli:'https://images.unsplash.com/photo-1668236543090-82eba5ee5976?w=400&h=280&fit=crop&auto=format',
+  curry:'https://images.unsplash.com/photo-1547592180-85f173990554?w=400&h=280&fit=crop&auto=format',
+  dessert:'https://images.unsplash.com/photo-1587314168485-3236d6710814?w=400&h=280&fit=crop&auto=format',
+  pav:'https://images.unsplash.com/photo-1606491956689-2ea866880c84?w=400&h=280&fit=crop&auto=format',
+  mutton:'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=400&h=280&fit=crop&auto=format',
+  halwa:'https://images.unsplash.com/photo-1588195538326-c5b1e9f80a1b?w=400&h=280&fit=crop&auto=format',
+  upma:'https://images.unsplash.com/photo-1668236543090-82eba5ee5976?w=400&h=280&fit=crop&auto=format',
+};
+
+const DONATION_IMAGES = [
+  'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=400&h=200&fit=crop&auto=format',
+  'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=400&h=200&fit=crop&auto=format',
+  'https://images.unsplash.com/photo-1574484284002-952d92456975?w=400&h=200&fit=crop&auto=format',
+];
+
+let foods = [
+  {id:1,name:'Chicken Biryani',cook:'Meena Aunty',category:'Lunch',image:FOOD_IMAGES.biryani,rating:4.8,reviews:128,deliveryTime:'30 min',prepTime:'45 min',price:180,desc:'Aromatic basmati rice slow-cooked with tender chicken, whole spices, saffron and caramelized onions. Made fresh every afternoon.',ingredients:['Basmati Rice','Chicken','Saffron','Onions','Yogurt','Bay Leaves','Star Anise','Ghee'],prepared:'Today 2PM',expiry:'Tonight 9PM',isVeg:false,serves:2,wishlisted:false,available:true},
+  {id:2,name:'Dal Makhani',cook:'Sunita Devi',category:'Dinner',image:FOOD_IMAGES.dal,rating:4.6,reviews:89,deliveryTime:'25 min',prepTime:'40 min',price:95,desc:'Slow-cooked black lentils simmered overnight with butter, cream, and aromatic spices. Rich, creamy and deeply satisfying.',ingredients:['Black Lentils','Butter','Cream','Tomatoes','Garlic','Ginger','Fenugreek'],prepared:'Today 4PM',expiry:'Tonight 10PM',isVeg:true,serves:2,wishlisted:true,available:true},
+  {id:3,name:'Masala Dosa',cook:'Priya Nair',category:'Breakfast',image:FOOD_IMAGES.dosa,rating:4.7,reviews:205,deliveryTime:'20 min',prepTime:'15 min',price:65,desc:'Crispy golden rice crepe filled with spiced mashed potatoes, served with coconut chutney and sambar. South Indian classic.',ingredients:['Rice','Urad Dal','Potatoes','Curry Leaves','Mustard Seeds','Turmeric'],prepared:'Today 7AM',expiry:'Today 12PM',isVeg:true,serves:1,wishlisted:false,available:true},
+  {id:4,name:'Palak Paneer',cook:'Meena Aunty',category:'Dinner',image:FOOD_IMAGES.palak,rating:4.5,reviews:76,deliveryTime:'30 min',prepTime:'35 min',price:130,desc:'Fresh cottage cheese cubes in velvety spinach gravy, spiced with garam masala and finished with cream.',ingredients:['Spinach','Paneer','Cream','Tomatoes','Onion','Garlic','Garam Masala'],prepared:'Today 3PM',expiry:'Tonight 10PM',isVeg:true,serves:2,wishlisted:false,available:true},
+  {id:5,name:'Aloo Paratha',cook:'Kamla Bai',category:'Breakfast',image:FOOD_IMAGES.paratha,rating:4.4,reviews:156,deliveryTime:'15 min',prepTime:'20 min',price:55,desc:'Whole wheat flatbread stuffed with spiced mashed potatoes, served hot with butter, yogurt, and homemade pickle.',ingredients:['Whole Wheat Flour','Potatoes','Ajwain','Coriander','Green Chili','Butter'],prepared:'Today 6AM',expiry:'Today 11AM',isVeg:true,serves:1,wishlisted:false,available:true},
+  {id:6,name:'Gulab Jamun',cook:'Sunita Devi',category:'Sweets',image:FOOD_IMAGES.gulab,rating:4.9,reviews:312,deliveryTime:'20 min',prepTime:'30 min',price:45,desc:'Soft, melt-in-your-mouth milk solid dumplings soaked in rose-cardamom sugar syrup. Served warm or chilled.',ingredients:['Milk Powder','Flour','Sugar','Rose Water','Cardamom','Saffron'],prepared:'Today 2PM',expiry:'Tomorrow 10AM',isVeg:true,serves:4,wishlisted:true,available:true},
+  {id:7,name:'Samosa (4 pcs)',cook:'Kamla Bai',category:'Snacks',image:FOOD_IMAGES.samosa,rating:4.3,reviews:98,deliveryTime:'15 min',prepTime:'25 min',price:35,desc:'Crispy golden pastry triangles filled with spiced peas and potatoes. Served hot with mint chutney and tamarind sauce.',ingredients:['Maida','Potatoes','Peas','Garam Masala','Amchur','Ajwain'],prepared:'Today 3PM',expiry:'Tonight 8PM',isVeg:true,serves:2,wishlisted:false,available:true},
+  {id:8,name:'Rajma Chawal',cook:'Priya Nair',category:'Lunch',image:FOOD_IMAGES.rajma,rating:4.6,reviews:143,deliveryTime:'25 min',prepTime:'50 min',price:100,desc:'Red kidney beans curry in thick tomato-onion gravy served with steamed basmati rice. Monday special!',ingredients:['Red Kidney Beans','Basmati Rice','Tomatoes','Onion','Ginger','Cumin','Coriander'],prepared:'Today 12PM',expiry:'Tonight 9PM',isVeg:true,serves:2,wishlisted:false,available:true},
+  {id:9,name:'Chole Bhature',cook:'Kamla Bai',category:'Breakfast',image:FOOD_IMAGES.chole,rating:4.7,reviews:187,deliveryTime:'20 min',prepTime:'30 min',price:85,desc:'Spicy chickpea curry paired with fluffy deep-fried bhature bread. A North Indian breakfast that\'s worth every calorie.',ingredients:['Chickpeas','Bhature Dough','Onions','Tomatoes','Chole Masala','Ginger','Garlic'],prepared:'Today 8AM',expiry:'Today 1PM',isVeg:true,serves:2,wishlisted:false,available:true},
+  {id:10,name:'Idli Sambhar',cook:'Priya Nair',category:'Breakfast',image:FOOD_IMAGES.idli,rating:4.5,reviews:224,deliveryTime:'15 min',prepTime:'20 min',price:50,desc:'Steamed fermented rice cakes served with piping hot vegetable lentil soup and fresh coconut chutney.',ingredients:['Rice','Urad Dal','Toor Dal','Vegetables','Tamarind','Curry Leaves','Mustard Seeds'],prepared:'Today 6AM',expiry:'Today 12PM',isVeg:true,serves:2,wishlisted:false,available:true},
+  {id:11,name:'Mutton Curry',cook:'Meena Aunty',category:'Dinner',image:FOOD_IMAGES.mutton,rating:4.8,reviews:67,deliveryTime:'35 min',prepTime:'60 min',price:250,desc:'Slow-cooked tender mutton pieces in richly spiced onion-tomato masala. A weekend special — limited portions!',ingredients:['Mutton','Onions','Tomatoes','Yogurt','Whole Spices','Garam Masala','Mint'],prepared:'Today 2PM',expiry:'Tonight 9PM',isVeg:false,serves:2,wishlisted:false,available:true},
+  {id:12,name:'Sooji Halwa',cook:'Sunita Devi',category:'Sweets',image:FOOD_IMAGES.halwa,rating:4.6,reviews:92,deliveryTime:'15 min',prepTime:'20 min',price:40,desc:'Warm semolina pudding with ghee, sugar, cardamom and cashews. Prasad-style traditional halwa, made with love.',ingredients:['Semolina','Ghee','Sugar','Cashews','Raisins','Cardamom','Milk'],prepared:'Today 3PM',expiry:'Tonight 8PM',isVeg:true,serves:3,wishlisted:false,available:true},
+];
+
+let cart = [];
+let orders = [
+  {id:'#HE101',items:[{name:'Chicken Biryani',img:FOOD_IMAGES.biryani,qty:1,price:180},{name:'Dal Makhani',img:FOOD_IMAGES.dal,qty:1,price:95}],total:305,payment:'Cash on Delivery',status:'Delivered',time:'Yesterday 7:30 PM'},
+  {id:'#HE098',items:[{name:'Masala Dosa',img:FOOD_IMAGES.dosa,qty:2,price:65}],total:160,payment:'UPI',status:'Delivered',time:'2 days ago'},
+];
+let cookOrders = [
+  {id:'#HE103',customer:'Riya S.',items:[{name:'Palak Paneer',img:FOOD_IMAGES.palak,qty:2,price:130},{name:'Rajma Chawal',img:FOOD_IMAGES.rajma,qty:1,price:100}],total:390,payment:'UPI',status:'Pending',time:'5 mins ago'},
+  {id:'#HE102',customer:'Arjun M.',items:[{name:'Chicken Biryani',img:FOOD_IMAGES.biryani,qty:2,price:180}],total:390,payment:'Cash on Delivery',status:'Preparing',time:'20 mins ago'},
+  {id:'#HE099',customer:'Sneha K.',items:[{name:'Mutton Curry',img:FOOD_IMAGES.mutton,qty:1,price:250},{name:'Gulab Jamun',img:FOOD_IMAGES.gulab,qty:1,price:45}],total:325,payment:'Card',status:'Delivered',time:'Yesterday 8PM'},
+];
+let donations = [
+  {id:1,event:'Tech Summit 2025 Dinner',food:'Biryani, Dal Fry, Rotis, Desserts',qty:'80 plates',org:'Arjun Events',location:'Banjara Hills, Hyderabad',coords:'17.4239, 78.4483',status:'Pending',img:DONATION_IMAGES[0],time:'2 hrs ago'},
+  {id:2,event:'Wedding Reception — Sharma Family',food:'Paneer Dishes, Sweets, Salads',qty:'120 plates',org:'Arjun Events',location:'Jubilee Hills, Hyderabad',coords:'17.4321, 78.4065',status:'Accepted',img:DONATION_IMAGES[1],time:'Yesterday'},
+  {id:3,event:'Corporate Annual Day',food:'Veg Buffet, Desserts',qty:'200 plates',org:'Arjun Events',location:'Madhapur, Hyderabad',coords:'17.4486, 78.3908',status:'Declined',img:DONATION_IMAGES[2],time:'3 days ago'},
+];
+let cookFoods = foods.filter((_,i)=>i<6);
+
+let currentUser = {name:'Riya Sharma',email:'customer@test.com',role:'Customer',phone:'+91 9876543210'};
+let currentRole = 'Customer';
+let screenHistory = [];
+let selectedPayment = 'cod';
+let activeFood = null;
+let currentCategory = 'All';
+let currentSearch = '';
+let orderFilter = 'all';
+let ngoFilter = 'pending';
+let pf_lat='', pf_lng='';
+
+// ══════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════
+function goTo(screenId) {
+  const cur = document.querySelector('.screen.active');
+  if(cur) screenHistory.push(cur.id);
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const next = document.getElementById(screenId);
+  if(next) { next.classList.add('active'); next.scrollTop=0; }
+  // refresh data on relevant screens
+  if(screenId==='screen-home'){ renderFoodGrid(); renderRecommendations(); }
+  if(screenId==='screen-orders') renderOrders();
+  if(screenId==='screen-cart') renderCart();
+  if(screenId==='screen-cook-dashboard'){ renderCookMenu(); renderDemandInsights(); }
+  if(screenId==='screen-cook-orders') renderCookOrders();
+  if(screenId==='screen-organizer'){ renderOrgRequests(); renderOrgNGOMatch(); }
+  if(screenId==='screen-ngo'){ renderNGORequests(); renderNGOSmartMatch(); }
+  if(screenId==='screen-profile') renderProfile();
+  if(screenId==='screen-wishlist') renderWishlist();
+  if(screenId==='screen-notifications') renderNotifications();
+}
+
+function goBack() {
+  if(screenHistory.length) goTo(screenHistory.pop());
+  screenHistory.pop(); // remove the extra push from goTo
+}
+
+function switchTab(btn, screenId) {
+  if(btn){
+    const nav = btn.closest('.bottom-nav');
+    nav.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  goTo(screenId);
+}
+
+// ══════════════════════════════════════════════
+// AUTH
+// ══════════════════════════════════════════════
+const demoAccounts = {
+  'customer@test.com':{role:'Customer',name:'Riya Sharma',phone:'+91 9876543210'},
+  'cook@test.com':{role:'Cook',name:'Meena Aunty',phone:'+91 9988776655'},
+  'organizer@test.com':{role:'Organizer',name:'Arjun Kumar',phone:'+91 9123456789'},
+  'ngo@test.com':{role:'NGO',name:'Helping Hands NGO',phone:'+91 9000011111'},
+};
+
+function doLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const pass = document.getElementById('login-pass').value;
+  if(!email || !pass) { toast('Please enter email and password'); return; }
+  const acc = demoAccounts[email];
+  if(!acc || pass !== 'test1234') { toast('❌ Invalid email or password'); return; }
+  currentUser = {name:acc.name, email, role:acc.role, phone:acc.phone};
+  currentRole = acc.role;
+  toast(`Welcome back, ${acc.name.split(' ')[0]}! 👋`);
+  navigateByRole();
+}
+
+function doRegister() {
+  const name = document.getElementById('reg-name').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const phone = document.getElementById('reg-phone').value.trim();
+  const pass = document.getElementById('reg-pass').value;
+  const role = document.querySelector('.role-card.selected .role-name')?.textContent || 'Customer';
+  if(!name||!email||!pass) { toast('Please fill all required fields'); return; }
+  if(pass.length < 6) { toast('Password must be at least 6 characters'); return; }
+  currentUser = {name, email, phone, role};
+  currentRole = role;
+  toast(`Account created! Welcome, ${name.split(' ')[0]}! 🎉`);
+  navigateByRole();
+}
+
+function selectRole(el, role) {
+  document.querySelectorAll('.role-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function navigateByRole() {
+  const routes = {Customer:'screen-home',Cook:'screen-cook-dashboard',Organizer:'screen-organizer',NGO:'screen-ngo'};
+  screenHistory = [];
+  goTo(routes[currentRole] || 'screen-home');
+  document.getElementById('home-user-name').textContent = `Hey, ${currentUser.name.split(' ')[0]}!`;
+  document.getElementById('cook-name').textContent = currentUser.name;
+  updateGreeting();
+}
+
+function updateGreeting() {
+  const h = new Date().getHours();
+  const g = h<12?'Good morning ☀️':h<17?'Good afternoon 👋':'Good evening 🌙';
+  const el = document.getElementById('home-greeting');
+  if(el) el.textContent = g;
+}
+
+function logout() {
+  cart=[]; orders=[{...orders[0]},{...orders[1]}];
+  currentRole='Customer'; screenHistory=[];
+  updateCartBadge();
+  goTo('screen-login');
+  toast('Logged out successfully. See you soon! 👋');
+}
+
+// ══════════════════════════════════════════════
+// FOOD GRID
+// ══════════════════════════════════════════════
+function renderFoodGrid() {
+  let filtered = foods.filter(f=>{
+    const catOk = currentCategory==='All'||(currentCategory==='Veg'?f.isVeg:f.category===currentCategory);
+    const searchOk = !currentSearch || f.name.toLowerCase().includes(currentSearch)||f.cook.toLowerCase().includes(currentSearch)||f.category.toLowerCase().includes(currentSearch);
+    return catOk && searchOk && f.available;
+  });
+  const grid = document.getElementById('food-grid');
+  if(!filtered.length){
+    grid.innerHTML=`<div style="grid-column:1/-1;text-align:center;padding:40px 20px;color:var(--gray3)"><div style="font-size:48px;margin-bottom:12px">🍽️</div><p>No dishes found.<br>Try a different category!</p></div>`;
+    return;
+  }
+  grid.innerHTML = filtered.map(f=>`
+    <div class="food-card food-card-wrap" onclick="openFoodDetail(${f.id})">
+      <div class="food-card-img-wrap">
+        <img src="${f.image}" alt="${f.name}" class="food-card-img" onerror="this.src='https://images.unsplash.com/photo-1547592180-85f173990554?w=400&h=280&fit=crop'">
+        <button class="heart-btn" onclick="event.stopPropagation();toggleWishlist(${f.id})" title="Add to wishlist">
+          <span class="${f.wishlisted?'wishlisted':'not-wishlisted'}">${f.wishlisted?'♥':'♡'}</span>
+        </button>
+        ${f.isVeg?'<div style="position:absolute;bottom:8px;left:8px;background:rgba(255,255,255,0.9);border-radius:6px;padding:2px 7px;font-size:10px;font-weight:700;color:var(--green)">🌿 VEG</div>':''}
+      </div>
+      <div class="food-card-body">
+        <div class="food-card-name" title="${f.name}">${f.name}</div>
+        <div class="food-card-cook">by ${f.cook}</div>
+        <div class="food-card-meta">
+          <span class="stars">★</span> ${f.rating} (${f.reviews}) · ${f.deliveryTime}
+        </div>
+        <div class="food-card-price">₹${f.price} <span style="font-size:10px;color:var(--gray3);font-weight:400">/ serving</span></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterCat(btn, cat) {
+  document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  currentCategory = cat;
+  renderFoodGrid();
+}
+
+function filterFoods(q) {
+  currentSearch = q.toLowerCase();
+  renderFoodGrid();
+}
+
+// ══════════════════════════════════════════════
+// FOOD DETAIL
+// ══════════════════════════════════════════════
+function openFoodDetail(id) {
+  activeFood = foods.find(f=>f.id===id);
+  if(!activeFood) return;
+  document.getElementById('detail-img').src = activeFood.image;
+  document.getElementById('detail-img').onerror = function(){ this.src='https://images.unsplash.com/photo-1547592180-85f173990554?w=400&h=280&fit=crop'; };
+  document.getElementById('detail-name').textContent = activeFood.name;
+  document.getElementById('detail-cook').textContent = 'by '+activeFood.cook;
+  document.getElementById('detail-rating').textContent = `★ ${activeFood.rating} (${activeFood.reviews} reviews)`;
+  document.getElementById('detail-time').textContent = `🚚 ${activeFood.deliveryTime}`;
+  document.getElementById('detail-prep').textContent = `⏱ ${activeFood.prepTime}`;
+  document.getElementById('detail-category').textContent = `${activeFood.isVeg?'🌿':'🍗'} ${activeFood.category}`;
+  document.getElementById('detail-desc').textContent = activeFood.desc;
+  document.getElementById('detail-ingredients').innerHTML = activeFood.ingredients.map(i=>`<span class="ingredient-tag">${i}</span>`).join('');
+  document.getElementById('detail-prepared').textContent = activeFood.prepared;
+  document.getElementById('detail-expiry').textContent = activeFood.expiry;
+  document.getElementById('detail-price').textContent = `₹${activeFood.price}`;
+  document.getElementById('detail-heart').textContent = activeFood.wishlisted?'♥':'♡';
+  document.getElementById('detail-heart').style.color = activeFood.wishlisted?'#E53935':'var(--dark)';
+
+  // Cart controls
+  const inCart = cart.find(c=>c.id===activeFood.id);
+  if(inCart) {
+    document.getElementById('detail-cart-controls').innerHTML=`
+      <div class="qty-selector">
+        <button class="qty-btn-big" onclick="changeDetailQty(-1)">−</button>
+        <span class="qty-num-big" id="detail-qty">${inCart.qty}</span>
+        <button class="qty-btn-big" onclick="changeDetailQty(1)">+</button>
+      </div>`;
+  } else {
+    document.getElementById('detail-cart-controls').innerHTML=`<button class="add-cart-btn" onclick="addToCartFromDetail()">Add to Cart 🛒</button>`;
+  }
+  goTo('screen-food-detail');
+}
+
+function addToCartFromDetail() {
+  if(!activeFood) return;
+  const existing = cart.find(c=>c.id===activeFood.id);
+  if(existing) existing.qty++;
+  else cart.push({id:activeFood.id,name:activeFood.name,price:activeFood.price,image:activeFood.image,qty:1});
+  updateCartBadge();
+  document.getElementById('detail-cart-controls').innerHTML=`
+    <div class="qty-selector">
+      <button class="qty-btn-big" onclick="changeDetailQty(-1)">−</button>
+      <span class="qty-num-big" id="detail-qty">1</span>
+      <button class="qty-btn-big" onclick="changeDetailQty(1)">+</button>
+    </div>`;
+  toast(`${activeFood.name} added to cart! 🛒`);
+}
+
+function changeDetailQty(delta) {
+  const item = cart.find(c=>c.id===activeFood.id);
+  if(!item) return;
+  item.qty += delta;
+  if(item.qty <= 0) {
+    cart = cart.filter(c=>c.id!==activeFood.id);
+    document.getElementById('detail-cart-controls').innerHTML=`<button class="add-cart-btn" onclick="addToCartFromDetail()">Add to Cart 🛒</button>`;
+  } else {
+    document.getElementById('detail-qty').textContent = item.qty;
+  }
+  updateCartBadge();
+}
+
+function toggleWishlist(id) {
+  const f = foods.find(x=>x.id===id);
+  if(!f) return;
+  f.wishlisted = !f.wishlisted;
+  renderFoodGrid();
+  updateWishlistCount();
+  toast(f.wishlisted?`${f.name} added to wishlist ❤️`:`${f.name} removed from wishlist`);
+}
+
+function toggleWishlistDetail() {
+  if(!activeFood) return;
+  activeFood.wishlisted = !activeFood.wishlisted;
+  const f = foods.find(x=>x.id===activeFood.id);
+  if(f) f.wishlisted = activeFood.wishlisted;
+  const btn = document.getElementById('detail-heart');
+  btn.textContent = activeFood.wishlisted?'♥':'♡';
+  btn.style.color = activeFood.wishlisted?'#E53935':'var(--dark)';
+  updateWishlistCount();
+  toast(activeFood.wishlisted?`${activeFood.name} added to wishlist ❤️`:`${activeFood.name} removed from wishlist`);
+}
+
+function updateWishlistCount() {
+  const count = foods.filter(f=>f.wishlisted).length;
+  const el = document.getElementById('pf-wishlist-count');
+  if(el) el.textContent = count;
+}
+
+// ══════════════════════════════════════════════
+// CART
+// ══════════════════════════════════════════════
+function renderCart() {
+  const body = document.getElementById('cart-body');
+  const summary = document.getElementById('cart-summary-section');
+  const badge = document.getElementById('cart-count-badge');
+  if(!cart.length) {
+    body.innerHTML=`<div class="empty-state"><div class="empty-icon">🛒</div><p>Your cart is empty!<br>Browse delicious home food.</p></div>`;
+    summary.style.display='none'; badge.textContent='0'; return;
+  }
+  body.innerHTML = cart.map((item,i)=>`
+    <div class="cart-item">
+      <img class="cart-item-img" src="${item.image}" alt="${item.name}" onerror="this.src='https://images.unsplash.com/photo-1547592180-85f173990554?w=100&h=100&fit=crop'">
+      <div class="cart-item-info">
+        <div class="cart-item-name">${item.name}</div>
+        <div class="cart-item-price">₹${item.price} each</div>
+        <div class="qty-row">
+          <button class="qty-btn" onclick="changeQty(${i},-1)">−</button>
+          <span class="qty-num">${item.qty}</span>
+          <button class="qty-btn" onclick="changeQty(${i},1)">+</button>
+        </div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-weight:700;color:var(--orange);font-size:14px;margin-bottom:8px">₹${item.price*item.qty}</div>
+        <button class="remove-btn" onclick="removeFromCart(${i})">🗑</button>
+      </div>
+    </div>
+  `).join('');
+  const sub = cart.reduce((s,c)=>s+c.price*c.qty,0);
+  const tax = Math.round(sub*0.05);
+  const total = sub+30+tax;
+  document.getElementById('cart-subtotal').textContent='₹'+sub;
+  document.getElementById('cart-tax').textContent='₹'+tax;
+  document.getElementById('cart-total').textContent='₹'+total;
+  badge.textContent = cart.reduce((s,c)=>s+c.qty,0);
+  summary.style.display='block';
+}
+
+function changeQty(i, delta) {
+  cart[i].qty += delta;
+  if(cart[i].qty<=0) cart.splice(i,1);
+  updateCartBadge(); renderCart();
+}
+
+function removeFromCart(i) {
+  cart.splice(i,1); updateCartBadge(); renderCart();
+  toast('Item removed from cart');
+}
+
+function updateCartBadge() {
+  const count = cart.reduce((s,c)=>s+c.qty,0);
+  ['cart-badge-home'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el){el.textContent=count;el.className='cart-badge-dot'+(count>0?' show':'');}
+  });
+  const cb=document.getElementById('cart-count-badge');
+  if(cb) cb.textContent=count;
+}
+
+function selectPayment(el, method) {
+  document.querySelectorAll('.pay-option').forEach(p=>{p.classList.remove('selected');p.querySelector('.pay-check').textContent='';});
+  el.classList.add('selected');
+  el.querySelector('.pay-check').textContent='✓';
+  selectedPayment=method;
+}
+
+function placeOrder() {
+  if(!cart.length){toast('Your cart is empty!');return;}
+  const sub=cart.reduce((s,c)=>s+c.price*c.qty,0);
+  const tax=Math.round(sub*0.05);
+  const total=sub+30+tax;
+  const orderId='#HE'+String(Math.floor(Math.random()*900)+100);
+  const payLabels={cod:'Cash on Delivery',upi:'UPI',card:'Credit/Debit Card'};
+  const order={
+    id:orderId,
+    items:cart.map(c=>({name:c.name,img:c.image,qty:c.qty,price:c.price})),
+    total,payment:payLabels[selectedPayment],status:'Preparing',
+    time:'Just now'
+  };
+  orders.unshift(order);
+  const msgs={cod:'Pay when food arrives at your door. Cook has been notified!',upi:'UPI payment simulated successfully! Your food is being prepared.',card:'Card payment processed securely! Your food is being prepared.'};
+  document.getElementById('success-msg').textContent=msgs[selectedPayment];
+  document.getElementById('success-order-id').textContent=orderId;
+  document.getElementById('pf-orders').textContent=orders.length;
+  cart=[];
+  updateCartBadge();
+  goTo('screen-order-success');
+}
+
+// ══════════════════════════════════════════════
+// ORDERS
+// ══════════════════════════════════════════════
+const statusClasses={Preparing:'status-preparing','Out for Delivery':'status-out',Delivered:'status-delivered',Pending:'status-pending',Paid:'status-paid','Under Review':'status-review'};
+
+function renderOrders() {
+  const list=document.getElementById('orders-list');
+  let filtered=orders;
+  if(orderFilter==='active') filtered=orders.filter(o=>!['Delivered','Cancelled'].includes(o.status));
+  if(orderFilter==='delivered') filtered=orders.filter(o=>o.status==='Delivered');
+  if(!filtered.length){
+    list.innerHTML=`<div class="empty-state"><div class="empty-icon">📋</div><p>No orders here.<br>Order your first meal!</p></div>`;
+    return;
+  }
+  list.innerHTML=filtered.map(o=>`
+    <div class="order-card">
+      <div class="order-header">
+        <span class="order-id">${o.id} · ${o.time}</span>
+        <span class="status-badge ${statusClasses[o.status]||'status-pending'}">${o.status}</span>
+      </div>
+      <div class="order-items-imgs">${o.items.map(it=>`<img class="order-thumb" src="${it.img}" alt="${it.name}" onerror="this.src='https://images.unsplash.com/photo-1547592180-85f173990554?w=100&h=100&fit=crop'">`).join('')}</div>
+      <div class="order-items-text">${o.items.map(it=>`${it.name} ×${it.qty}`).join(' &nbsp;|&nbsp; ')} · ${o.payment}</div>
+      <div class="order-total">₹${o.total}</div>
+      <div class="order-actions">
+        <button class="btn-small btn-outline" onclick="showRatingModal('${o.id}')">⭐ Rate</button>
+        <button class="btn-small" style="background:var(--green-light);color:var(--green)" onclick="reorder('${o.id}')">🔄 Reorder</button>
+        ${o.status!=='Under Review'?`<button class="btn-small btn-danger" onclick="reportOrder('${o.id}')">🚩 Report</button>`:'<span style="font-size:12px;color:var(--red);font-weight:600">⏳ Under Review</span>'}
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterOrders(btn, filter) {
+  document.querySelectorAll('.filter-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  orderFilter=filter; renderOrders();
+}
+
+function reportOrder(id) {
+  const o=orders.find(x=>x.id===id);
+  if(o){o.status='Under Review';renderOrders();toast('Report submitted for '+id+'. Our team will review it.');}
+}
+
+function reorder(id) {
+  const o=orders.find(x=>x.id===id);
+  if(!o) return;
+  o.items.forEach(item=>{
+    const food=foods.find(f=>f.name===item.name);
+    if(food){
+      const existing=cart.find(c=>c.id===food.id);
+      if(existing) existing.qty+=item.qty;
+      else cart.push({id:food.id,name:food.name,price:food.price,image:food.image,qty:item.qty});
+    }
+  });
+  updateCartBadge();
+  goTo('screen-cart');
+  toast('Items added to cart! 🛒');
+}
+
+function showRatingModal(id) { toast(`Rating for order ${id} — feature coming soon! ⭐`); }
+
+// ══════════════════════════════════════════════
+// WISHLIST
+// ══════════════════════════════════════════════
+function renderWishlist() {
+  const grid=document.getElementById('wishlist-grid');
+  const wishlisted=foods.filter(f=>f.wishlisted);
+  if(!wishlisted.length){
+    grid.innerHTML=`<div style="grid-column:1/-1"><div class="empty-state"><div class="empty-icon">🤍</div><p>Your wishlist is empty!<br>Heart dishes to save them here.</p></div></div>`;
+    return;
+  }
+  grid.innerHTML=wishlisted.map(f=>`
+    <div class="food-card" onclick="openFoodDetail(${f.id})">
+      <div class="food-card-img-wrap">
+        <img src="${f.image}" alt="${f.name}" class="food-card-img" onerror="this.src='https://images.unsplash.com/photo-1547592180-85f173990554?w=400&h=280&fit=crop'">
+        <button class="heart-btn" onclick="event.stopPropagation();toggleWishlist(${f.id})"><span class="wishlisted">♥</span></button>
+      </div>
+      <div class="food-card-body">
+        <div class="food-card-name">${f.name}</div>
+        <div class="food-card-cook">by ${f.cook}</div>
+        <div class="food-card-meta"><span class="stars">★</span> ${f.rating} · ${f.deliveryTime}</div>
+        <div class="food-card-price">₹${f.price}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ══════════════════════════════════════════════
+// COOK
+// ══════════════════════════════════════════════
+function renderCookMenu() {
+  const list=document.getElementById('cook-menu-list');
+  if(!cookFoods.length){list.innerHTML=`<div class="empty-state"><div class="empty-icon">🥘</div><p>No dishes yet.<br>Add your first dish!</p></div>`;return;}
+  document.getElementById('cook-dishes').textContent=cookFoods.length;
+  list.innerHTML=cookFoods.map((f,i)=>`
+    <div class="cook-food-item">
+      <img class="cook-food-thumb" src="${f.image}" alt="${f.name}" onerror="this.src='https://images.unsplash.com/photo-1547592180-85f173990554?w=100&h=100&fit=crop'">
+      <div class="cook-food-info">
+        <div class="cook-food-name">${f.name}</div>
+        <div class="cook-food-price">₹${f.price} / serving</div>
+        <div class="cook-food-meta"><span class="stars">★</span> ${f.rating} &nbsp;·&nbsp; ${f.prepTime}</div>
+        <div style="display:flex;gap:6px;margin-top:6px">
+          <span style="background:${f.isVeg?'var(--green-light)':'#FFF3E0'};color:${f.isVeg?'var(--green)':'#E65100'};font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px">${f.isVeg?'🌿 Veg':'🍗 Non-Veg'}</span>
+          <span style="background:var(--gray1);font-size:10px;font-weight:600;padding:2px 8px;border-radius:10px;color:var(--gray4)">${f.category}</span>
+        </div>
+      </div>
+      <button class="btn-small btn-danger" onclick="removeCookFood(${i})" style="align-self:flex-start">Remove</button>
+    </div>
+  `).join('');
+}
+
+function removeCookFood(i) {
+  const f=cookFoods[i];
+  cookFoods.splice(i,1);
+  foods=foods.filter(x=>x.id!==f.id);
+  renderCookMenu();
+  toast(`${f.name} removed from menu`);
+}
+
+let foodUploadImgs = [FOOD_IMAGES.curry,FOOD_IMAGES.dal,FOOD_IMAGES.palak,FOOD_IMAGES.chole,FOOD_IMAGES.idli];
+let uploadIdx=0;
+
+function simulateFoodImageUpload() {
+  const img=document.getElementById('food-preview-img');
+  const overlay=document.getElementById('food-upload-overlay');
+  img.src=foodUploadImgs[uploadIdx%foodUploadImgs.length]; uploadIdx++;
+  img.style.display='block';
+  overlay.innerHTML=`<div style="background:var(--green);color:#fff;padding:6px 14px;border-radius:20px;font-size:13px;font-weight:700">✓ Photo uploaded!</div>`;
+  document.getElementById('food-upload-box').style.borderColor='var(--green)';
+  document.getElementById('food-upload-box').style.borderStyle='solid';
+  toast('Food photo uploaded! ✓');
+}
+
+function simulateDonationImageUpload() {
+  const imgs=DONATION_IMAGES;
+  const img=document.getElementById('donation-preview-img');
+  const overlay=document.getElementById('donation-upload-overlay');
+  img.src=imgs[Math.floor(Math.random()*imgs.length)]; img.style.display='block';
+  overlay.innerHTML=`<div style="background:var(--green);color:#fff;padding:6px 14px;border-radius:20px;font-size:13px;font-weight:700">✓ Photo uploaded!</div>`;
+  document.getElementById('donation-upload-box').style.borderColor='var(--green)';
+  document.getElementById('donation-upload-box').style.borderStyle='solid';
+  toast('Donation photo uploaded! ✓');
+}
+
+function saveFoodItem() {
+  const name=document.getElementById('food-name-input').value.trim();
+  const price=document.getElementById('food-price-input').value;
+  const cat=document.getElementById('food-cat-input').value;
+  const desc=document.getElementById('food-desc-input').value.trim();
+  const prep=document.getElementById('food-prep-input').value||'30 min';
+  const delivery=document.getElementById('food-delivery-input').value||'45 min';
+  const ingStr=document.getElementById('food-ingredients-input').value;
+  const diet=document.getElementById('food-diet-input').value;
+  const cert=document.getElementById('safety-cert').checked;
+  if(!name||!price){toast('Please fill Dish Name and Price!');return;}
+  if(!cert){toast('Please confirm safety & hygiene standards');return;}
+  const img=document.getElementById('food-preview-img').src||FOOD_IMAGES.curry;
+  const newFood={
+    id:Date.now(),name,cook:currentUser.name,category:cat,
+    image:img||FOOD_IMAGES.curry,rating:0,reviews:0,
+    deliveryTime:delivery,prepTime:prep,price:parseInt(price),
+    desc:desc||'Freshly prepared with love.',
+    ingredients:ingStr?ingStr.split(',').map(s=>s.trim()).filter(Boolean):[],
+    prepared:'Today',expiry:'Tonight',isVeg:diet!=='Non-Veg',
+    serves:2,wishlisted:false,available:true
+  };
+  cookFoods.unshift(newFood); foods.unshift(newFood);
+  document.getElementById('cook-dishes').textContent=cookFoods.length;
+  // reset form
+  ['food-name-input','food-desc-input','food-price-input','food-ingredients-input'].forEach(id=>{document.getElementById(id).value='';});
+  document.getElementById('food-preview-img').style.display='none';
+  document.getElementById('food-upload-overlay').innerHTML=`<div class="upload-icon">📸</div><p style="font-size:13px;color:var(--gray3);text-align:center">Tap to upload food photo<br><span style="font-size:11px">JPG, PNG up to 5MB</span></p>`;
+  document.getElementById('food-upload-box').style.borderColor='var(--gray2)';
+  document.getElementById('food-upload-box').style.borderStyle='dashed';
+  document.getElementById('safety-cert').checked=false;
+  toast(`${name} added to your menu! 🎉`);
+  goTo('screen-cook-dashboard');
+}
+
+// ══════════════════════════════════════════════
+// COOK ORDERS
+// ══════════════════════════════════════════════
+function renderCookOrders() {
+  const list=document.getElementById('cook-orders-list');
+  if(!cookOrders.length){list.innerHTML=`<div class="empty-state"><div class="empty-icon">📋</div><p>No orders yet.<br>Your menu is live!</p></div>`;return;}
+  list.innerHTML=cookOrders.map((o,oi)=>`
+    <div class="cook-order-card">
+      <div class="order-header">
+        <span class="order-id">${o.id} · ${o.time}</span>
+        <span class="status-badge ${statusClasses[o.status]||'status-pending'}">${o.status}</span>
+      </div>
+      <div class="cook-order-customer">👤 ${o.customer} · ${o.payment}</div>
+      <div class="order-items-imgs" style="margin:8px 0">${o.items.map(it=>`<img class="order-thumb" src="${it.img}" alt="${it.name}" onerror="this.src='https://images.unsplash.com/photo-1547592180-85f173990554?w=100&h=100&fit=crop'">`).join('')}</div>
+      <div class="order-items-text">${o.items.map(it=>`${it.name} ×${it.qty}`).join(' · ')}</div>
+      <div class="order-total" style="margin-bottom:4px">₹${o.total}</div>
+      ${o.status!=='Delivered'&&o.status!=='Cancelled'?`
+      <div class="status-pills">
+        ${['Preparing','Out for Delivery','Delivered'].map(s=>`
+          <button class="status-pill ${o.status===s?'active-pill':'inactive-pill'}" onclick="updateCookOrderStatus(${oi},'${s}')">${s}</button>
+        `).join('')}
+      </div>`:''}
+    </div>
+  `).join('');
+}
+
+function updateCookOrderStatus(i, status) {
+  cookOrders[i].status=status;
+  // sync customer's view
+  const cOrder=orders.find(o=>o.id===cookOrders[i].id);
+  if(cOrder) cOrder.status=status;
+  renderCookOrders();
+  toast(`Order ${cookOrders[i].id} updated to: ${status} ✓`);
+}
+
+// ══════════════════════════════════════════════
+// ORGANIZER
+// ══════════════════════════════════════════════
+let orgDonations=donations.filter(d=>d.org==='Arjun Events');
+
+function fetchDonationLocation() {
+  const lat=(17.385+Math.random()*0.1).toFixed(6);
+  const lng=(78.486+Math.random()*0.1).toFixed(6);
+  document.getElementById('donation-loc-text').textContent='📍 Hyderabad, Telangana';
+  document.getElementById('donation-coords').textContent=`${lat}, ${lng}`;
+  document.getElementById('donation-loc-box').style.background='#D4EDDA';
+  toast('📍 Location captured: Hyderabad, Telangana');
+}
+
+function submitDonation() {
+  const name=document.getElementById('org-event-name').value.trim();
+  const food=document.getElementById('org-food-desc').value.trim();
+  const qty=document.getElementById('org-quantity').value.trim();
+  const time=document.getElementById('org-time').value.trim();
+  if(!name||!food||!qty){toast('Please fill Event Name, Food, and Quantity!');return;}
+  const locText=document.getElementById('donation-loc-text').textContent;
+  const coords=document.getElementById('donation-coords').textContent;
+  const imgPreview=document.getElementById('donation-preview-img');
+  const newDonation={
+    id:Date.now(),event:name,food,qty,
+    org:currentUser.name,location:locText.includes('Tap')?'Location not set':locText.replace('📍 ',''),
+    coords:coords||'—',status:'Pending',
+    img:imgPreview.src||DONATION_IMAGES[0],time:'Just now'
+  };
+  donations.unshift(newDonation); orgDonations.unshift(newDonation);
+  document.getElementById('org-total').textContent=orgDonations.length;
+  document.getElementById('org-pending').textContent=orgDonations.filter(d=>d.status==='Pending').length;
+  // reset
+  ['org-event-name','org-food-desc','org-quantity','org-time'].forEach(id=>{document.getElementById(id).value='';});
+  document.getElementById('donation-loc-text').textContent='Tap to get current location';
+  document.getElementById('donation-coords').textContent='';
+  document.getElementById('donation-loc-box').style.background='var(--green-light)';
+  document.getElementById('donation-preview-img').style.display='none';
+  document.getElementById('donation-upload-overlay').innerHTML=`<div class="upload-icon">📸</div><p style="font-size:13px;color:var(--gray3);text-align:center">Upload food photo<br><span style="font-size:11px">Helps NGOs identify the food</span></p>`;
+  document.getElementById('donation-upload-box').style.borderColor='var(--gray2)';
+  document.getElementById('donation-upload-box').style.borderStyle='dashed';
+  toast('Donation request submitted! NGO will respond soon. 🤝');
+  renderOrgRequests();
+}
+
+function renderOrgRequests() {
+  const list=document.getElementById('org-requests-list');
+  if(!orgDonations.length){list.innerHTML=`<div class="empty-state" style="padding:20px"><div class="empty-icon">📭</div><p>No requests yet.</p></div>`;return;}
+  list.innerHTML=orgDonations.map(d=>`
+    <div class="donation-card">
+      <img class="donation-card-img" src="${d.img}" alt="${d.event}" onerror="this.src='${DONATION_IMAGES[0]}'">
+      <div class="donation-card-header">
+        <div>
+          <div class="donation-card-title">${d.event}</div>
+          <div style="font-size:12px;color:var(--gray3);margin-top:2px">${d.time}</div>
+        </div>
+        <span class="status-badge ${d.status==='Accepted'?'status-paid':d.status==='Declined'?'status-review':'status-pending'}">${d.status}</span>
+      </div>
+      <div style="font-size:13px;color:var(--gray4);margin-bottom:4px">${d.food}</div>
+      <div style="font-size:12px;color:var(--gray3)">📦 ${d.qty} &nbsp;·&nbsp; 📍 ${d.location}</div>
+    </div>
+  `).join('');
+}
+
+// ══════════════════════════════════════════════
+// NGO
+// ══════════════════════════════════════════════
+function renderNGORequests() {
+  const list=document.getElementById('ngo-requests-list');
+  let filtered=donations;
+  if(ngoFilter==='pending') filtered=donations.filter(d=>d.status==='Pending');
+  if(ngoFilter==='accepted') filtered=donations.filter(d=>d.status==='Accepted');
+  document.getElementById('ngo-pending-count').textContent=donations.filter(d=>d.status==='Pending').length;
+  document.getElementById('ngo-accepted-count').textContent=donations.filter(d=>d.status==='Accepted').length;
+  if(!filtered.length){list.innerHTML=`<div class="empty-state" style="padding:20px"><div class="empty-icon">📭</div><p>No requests in this category.</p></div>`;return;}
+  list.innerHTML=filtered.map(d=>`
+    <div class="donation-card">
+      <img class="donation-card-img" src="${d.img}" alt="${d.event}" onerror="this.src='${DONATION_IMAGES[0]}'">
+      <div class="donation-card-header">
+        <div>
+          <div class="donation-card-title">${d.event}</div>
+          <div style="font-size:12px;color:var(--gray3);margin-top:2px">by ${d.org} · ${d.time}</div>
+        </div>
+        <span class="status-badge ${d.status==='Accepted'?'status-paid':d.status==='Declined'?'status-review':'status-pending'}">${d.status}</span>
+      </div>
+      <div style="font-size:13px;color:var(--gray4);margin:4px 0">${d.food}</div>
+      <div style="display:flex;gap:12px;font-size:12px;color:var(--gray3);margin-bottom:8px">
+        <span>📦 ${d.qty}</span>
+        <span>📍 ${d.location}</span>
+      </div>
+      ${d.coords&&d.coords!=='—'?`<div style="font-size:11px;color:var(--gray3);margin-bottom:8px;background:var(--gray1);padding:4px 8px;border-radius:6px;display:inline-block">🗺️ ${d.coords}</div>`:''}
+      ${d.status==='Pending'?`
+      <div class="ngo-action-row">
+        <button class="btn-decline" onclick="ngoAction(${d.id},'Declined')">✗ Decline</button>
+        <button class="btn-accept" onclick="ngoAction(${d.id},'Accepted')">✓ Accept &amp; Collect</button>
+      </div>`:''}
+    </div>
+  `).join('');
+}
+
+function filterNGO(btn, filter) {
+  document.querySelectorAll('.filter-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  ngoFilter=filter; renderNGORequests();
+}
+
+function ngoAction(id, action) {
+  const d=donations.find(x=>x.id===id);
+  if(d){
+    d.status=action;
+    renderNGORequests();
+    toast(action==='Accepted'?'✅ Request accepted! Organizer notified.':'❌ Request declined.');
+    document.getElementById('ngo-pending-count').textContent=donations.filter(d=>d.status==='Pending').length;
+    document.getElementById('ngo-accepted-count').textContent=donations.filter(d=>d.status==='Accepted').length;
+    document.getElementById('ngo-meals-count').textContent=donations.filter(d=>d.status==='Accepted').reduce((s,d)=>s+50,200);
+  }
+}
+
+// ══════════════════════════════════════════════
+// PROFILE
+// ══════════════════════════════════════════════
+function fetchGPSLocation() {
+  toast('Fetching your location... 📍');
+  setTimeout(()=>{
+    const lat=(17.385+Math.random()*0.1).toFixed(6);
+    const lng=(78.486+Math.random()*0.1).toFixed(6);
+    pf_lat=lat; pf_lng=lng;
+    document.getElementById('pf-location').textContent='Hyderabad, Telangana';
+    document.getElementById('pf-coords').textContent=`${lat}, ${lng}`;
+    toast('📍 Location saved: Hyderabad, Telangana');
+  },1500);
+}
+
+function renderProfile() {
+  document.getElementById('profile-name').textContent=currentUser.name;
+  document.getElementById('pf-email').textContent=currentUser.email;
+  document.getElementById('pf-email-val').textContent=currentUser.email;
+  document.getElementById('pf-phone').textContent=currentUser.phone||'Not set';
+  document.getElementById('profile-role-badge').textContent=currentRole;
+  document.getElementById('pf-orders').textContent=orders.length;
+  const avatars={Customer:'👤',Cook:'👨‍🍳',Organizer:'🎪',NGO:'🤝'};
+  document.getElementById('profile-avatar').textContent=avatars[currentRole]||'👤';
+  updateWishlistCount();
+  if(pf_lat){
+    document.getElementById('pf-coords').textContent=`${pf_lat}, ${pf_lng}`;
+    document.getElementById('pf-location').textContent='Hyderabad, Telangana';
+  }
+  // Adjust bottom nav for role
+  const isCustomer=['Customer'].includes(currentRole);
+  const profileNav=document.getElementById('profile-nav');
+  if(!isCustomer&&profileNav){
+    profileNav.innerHTML=`<button class="nav-btn active"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>Profile</button>`;
+  }
+}
+
+// ══════════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════════
+function toast(msg) {
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.classList.add('show');
+  clearTimeout(el._t);
+  el._t=setTimeout(()=>el.classList.remove('show'),3000);
+}
+
+
+document.addEventListener('DOMContentLoaded',()=>{
+  updateGreeting();
+  renderFoodGrid();
+  renderRecommendations();
+  renderOrders();
+  renderCookMenu();
+  renderCookOrders();
+  renderNGORequests();
+  renderOrgRequests();
+  renderProfile();
+  renderNotifications();
+  renderDemandInsights();
+  renderNGOSmartMatch();
+  renderOrgNGOMatch();
+  setTimeout(()=>{
+    const badge=document.getElementById('new-orders-badge');
+    if(badge) badge.style.display='inline-block';
+  },5000);
+});
+
+// ══════════════════════════════════════════════
+// AI: FOOD RECOMMENDATION SYSTEM
+// ══════════════════════════════════════════════
+let viewedCategories = {Lunch:3, Dinner:2, Breakfast:1, Snacks:1, Sweets:0};
+
+function getRecommendations() {
+  const scored = foods.map(f => {
+    const catScore = (viewedCategories[f.category] || 0) * 2;
+    const ratingScore = f.rating * 1.5;
+    const randomNoise = Math.random() * 1.5;
+    const priceScore = f.price < 100 ? 1.2 : f.price < 200 ? 1 : 0.7;
+    return { ...f, score: catScore + ratingScore + randomNoise + priceScore };
+  });
+  scored.sort((a, b) => b.score - a.score);
+  return scored.slice(0, 6);
+}
+
+function renderRecommendations() {
+  const recs = getRecommendations();
+  const reasons = ['Top pick for you','Trending now','Matches your taste','Highly rated','Popular today','You may love this'];
+  const scroll = document.getElementById('rec-scroll');
+  if (!scroll) return;
+  scroll.innerHTML = recs.map((f, i) => `
+    <div class="rec-card" onclick="openFoodDetail(${f.id}); trackCategory('${f.category}')">
+      <img src="${f.image}" alt="${f.name}" onerror="this.src='https://images.unsplash.com/photo-1547592180-85f173990554?w=300&h=200&fit=crop'">
+      <div class="rec-card-body">
+        <div class="rec-card-name">${f.name}</div>
+        <div class="rec-card-price">Rs.${f.price}</div>
+        <div class="rec-card-reason">${reasons[i % reasons.length]}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function trackCategory(cat) {
+  viewedCategories[cat] = (viewedCategories[cat] || 0) + 1;
+  setTimeout(renderRecommendations, 300);
+}
+
+// ══════════════════════════════════════════════
+// AI: FOOD DEMAND PREDICTION (Cook Dashboard)
+// ══════════════════════════════════════════════
+function renderDemandInsights() {
+  const container = document.getElementById('demand-bars');
+  const legend = document.getElementById('demand-legend');
+  if (!container) return;
+  const hour = new Date().getHours();
+
+  const dishes = [
+    { name: 'Biryani', base: 85, timeBoost: (hour >= 12 && hour <= 14) ? 15 : (hour >= 19 && hour <= 21) ? 10 : 0, color: '#FF7A00' },
+    { name: 'Meals / Thali', base: 70, timeBoost: (hour >= 12 && hour <= 14) ? 20 : 0, color: '#FF9A3C' },
+    { name: 'Breakfast Items', base: 60, timeBoost: (hour >= 7 && hour <= 10) ? 30 : -10, color: '#7C3AED' },
+    { name: 'Snacks', base: 55, timeBoost: (hour >= 16 && hour <= 19) ? 25 : 0, color: '#DB2777' },
+    { name: 'Sweets / Desserts', base: 30, timeBoost: 0, color: '#059669' },
+  ];
+
+  const result = dishes.map(d => {
+    const score = Math.min(100, Math.max(10, d.base + d.timeBoost + (Math.random() * 10 - 5)));
+    return { ...d, score: Math.round(score) };
+  });
+
+  container.innerHTML = result.map(d => `
+    <div class="demand-bar-row">
+      <div class="demand-bar-label"><span>${d.name}</span><span style="font-weight:700;color:${d.color}">${d.score}%</span></div>
+      <div class="demand-bar-track"><div class="demand-bar-fill" style="width:${d.score}%;background:${d.color}"></div></div>
+    </div>
+  `).join('');
+
+  const high = result.filter(d => d.score >= 70).map(d => d.name);
+  const low = result.filter(d => d.score < 45).map(d => d.name);
+  if (legend) legend.innerHTML = `
+    ${high.length ? `<span class="demand-tag" style="background:#E8F5E9;color:#2E7D32">High demand: ${high.join(', ')}</span>` : ''}
+    ${low.length ? `<span class="demand-tag" style="background:#FFEBEE;color:#C62828">Low demand: ${low.join(', ')}</span>` : ''}
+  `;
+}
+
+// ══════════════════════════════════════════════
+// AI: SMART FOOD PREDICTION (Add Food Screen)
+// ══════════════════════════════════════════════
+const dishPredictionDB = {
+  biryani:  { price: 'Rs.150 - Rs.250', orders: '18-25 / day', demand: 'Very High', color: '#059669', bg: '#D1FAE5' },
+  dal:      { price: 'Rs.80 - Rs.120',  orders: '10-15 / day', demand: 'High',      color: '#2563EB', bg: '#DBEAFE' },
+  dosa:     { price: 'Rs.50 - Rs.90',   orders: '20-30 / day', demand: 'Very High', color: '#059669', bg: '#D1FAE5' },
+  paratha:  { price: 'Rs.40 - Rs.70',   orders: '12-18 / day', demand: 'High',      color: '#2563EB', bg: '#DBEAFE' },
+  curry:    { price: 'Rs.100 - Rs.180', orders: '8-14 / day',  demand: 'Medium',    color: '#D97706', bg: '#FEF3C7' },
+  samosa:   { price: 'Rs.25 - Rs.50',   orders: '15-22 / day', demand: 'High',      color: '#2563EB', bg: '#DBEAFE' },
+  halwa:    { price: 'Rs.30 - Rs.60',   orders: '5-8 / day',   demand: 'Low',       color: '#DC2626', bg: '#FEE2E2' },
+  idli:     { price: 'Rs.40 - Rs.70',   orders: '14-20 / day', demand: 'High',      color: '#2563EB', bg: '#DBEAFE' },
+  mutton:   { price: 'Rs.200 - Rs.350', orders: '5-10 / day',  demand: 'Medium',    color: '#D97706', bg: '#FEF3C7' },
+  paneer:   { price: 'Rs.110 - Rs.160', orders: '10-16 / day', demand: 'High',      color: '#2563EB', bg: '#DBEAFE' },
+  rajma:    { price: 'Rs.80 - Rs.130',  orders: '8-13 / day',  demand: 'Medium',    color: '#D97706', bg: '#FEF3C7' },
+  chole:    { price: 'Rs.70 - Rs.110',  orders: '10-16 / day', demand: 'High',      color: '#2563EB', bg: '#DBEAFE' },
+  chicken:  { price: 'Rs.150 - Rs.280', orders: '12-20 / day', demand: 'Very High', color: '#059669', bg: '#D1FAE5' },
+  rice:     { price: 'Rs.60 - Rs.120',  orders: '10-18 / day', demand: 'High',      color: '#2563EB', bg: '#DBEAFE' },
+  chapati:  { price: 'Rs.30 - Rs.60',   orders: '14-20 / day', demand: 'High',      color: '#2563EB', bg: '#DBEAFE' },
+  sandwich: { price: 'Rs.50 - Rs.90',   orders: '12-18 / day', demand: 'High',      color: '#2563EB', bg: '#DBEAFE' },
+  poha:     { price: 'Rs.35 - Rs.55',   orders: '10-15 / day', demand: 'Medium',    color: '#D97706', bg: '#FEF3C7' },
+};
+
+let predictionTimeout = null;
+function predictDishInfo(val) {
+  clearTimeout(predictionTimeout);
+  const box = document.getElementById('dish-prediction-box');
+  if (!val || val.length < 3) { if(box) box.style.display = 'none'; return; }
+  predictionTimeout = setTimeout(() => {
+    const lower = val.toLowerCase();
+    let match = null;
+    for (const key of Object.keys(dishPredictionDB)) {
+      if (lower.includes(key)) { match = dishPredictionDB[key]; break; }
+    }
+    if (!match) {
+      match = { price: 'Rs.60 - Rs.150', orders: '6-12 / day', demand: 'Medium', color: '#D97706', bg: '#FEF3C7' };
+    }
+    document.getElementById('pred-price').textContent = match.price;
+    document.getElementById('pred-orders').textContent = match.orders;
+    const badge = document.getElementById('pred-demand-badge');
+    badge.textContent = 'Demand: ' + match.demand;
+    badge.style.background = match.bg;
+    badge.style.color = match.color;
+    if(box) box.style.display = 'block';
+  }, 500);
+}
+
+// ══════════════════════════════════════════════
+// AI: SMART NGO MATCHING
+// ══════════════════════════════════════════════
+const ngoDatabase = [
+  { name: 'Helping Hands Hyderabad',   dist: 1.2, urgency: 'High',   capacity: 200 },
+  { name: 'Akshaya Patra Foundation',  dist: 2.4, urgency: 'High',   capacity: 500 },
+  { name: 'Robin Hood Army HYD',       dist: 3.1, urgency: 'Medium', capacity: 300 },
+  { name: 'Roti Bank Hyderabad',       dist: 4.7, urgency: 'Medium', capacity: 150 },
+  { name: 'No Food Waste HYD',         dist: 6.2, urgency: 'Low',    capacity: 400 },
+];
+
+function scoreNGO(ngo) {
+  const urgencyScore = ngo.urgency === 'High' ? 30 : ngo.urgency === 'Medium' ? 15 : 5;
+  const distScore = Math.max(0, 30 - ngo.dist * 4);
+  const capScore = Math.min(20, ngo.capacity / 25);
+  return urgencyScore + distScore + capScore + (Math.random() * 3);
+}
+
+function getBestNGOs(count) {
+  return [...ngoDatabase]
+    .map(n => ({ ...n, score: scoreNGO(n) }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, count);
+}
+
+function renderNGOSmartMatch() {
+  const list = document.getElementById('ngo-smart-match-list');
+  if (!list) return;
+  const best = getBestNGOs(3);
+  list.innerHTML = best.map((n, i) => `
+    <div class="ngo-match-item">
+      <div style="width:28px;height:28px;border-radius:50%;background:${i===0?'var(--green)':'var(--green-light)'};color:${i===0?'#fff':'var(--green)'};display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0">${i+1}</div>
+      <div style="flex:1">
+        <div class="ngo-match-name">${i===0?'Best Match: ':''}<strong>${n.name}</strong></div>
+        <div class="ngo-match-meta">${n.dist} km away · Capacity: ${n.capacity} meals</div>
+      </div>
+      <span class="urgency-badge ${n.urgency==='High'?'urgency-high':'urgency-med'}">${n.urgency}</span>
+    </div>
+  `).join('');
+}
+
+function renderOrgNGOMatch() {
+  const list = document.getElementById('org-ngo-match-list');
+  if (!list) return;
+  const best = getBestNGOs(2);
+  list.innerHTML = best.map((n, i) => `
+    <div class="ngo-match-item">
+      <div style="width:28px;height:28px;border-radius:50%;background:${i===0?'var(--green)':'var(--green-light)'};color:${i===0?'#fff':'var(--green)'};display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0">${i+1}</div>
+      <div style="flex:1">
+        <div class="ngo-match-name">${i===0?'Best Match: ':''}<strong>${n.name}</strong></div>
+        <div class="ngo-match-meta">${n.dist} km away · Capacity: ${n.capacity} meals</div>
+      </div>
+      <span class="urgency-badge ${n.urgency==='High'?'urgency-high':'urgency-med'}">${n.urgency} Urgency</span>
+    </div>
+  `).join('');
+}
+
+// ══════════════════════════════════════════════
+// NOTIFICATIONS
+// ══════════════════════════════════════════════
+let notifications = [
+  { id:1, icon:'🛵', bg:'#FFF3E0', title:'Order Out for Delivery', body:'Your Chicken Biryani is on the way! ETA: 12 minutes.', time:'Just now', unread:true },
+  { id:2, icon:'✅', bg:'#E8F5E9', title:'Order Delivered', body:'Order #HE101 has been delivered. Enjoy your meal!', time:'Yesterday 7:45 PM', unread:true },
+  { id:3, icon:'🎁', bg:'#EDE9FE', title:'Weekend Special Offer', body:'Get 20% off on all Biryani orders this Saturday. Use code: WEEKEND20', time:'Yesterday 10:00 AM', unread:true },
+  { id:4, icon:'🤝', bg:'#E8F5E9', title:'NGO Update: Meals Served', body:'Helping Hands NGO served 340 meals this week using HomeEats donations. Thank you!', time:'2 days ago', unread:false },
+  { id:5, icon:'⭐', bg:'#FFF8E1', title:'Rate Your Last Order', body:'How was your Dal Makhani from Sunita Devi? Tap to leave a review.', time:'2 days ago', unread:false },
+  { id:6, icon:'📢', bg:'#EDE9FE', title:'New Cook Nearby', body:'Priya Nair just joined HomeEats and is serving fresh South Indian food in your area!', time:'3 days ago', unread:false },
+  { id:7, icon:'🤝', bg:'#E8F5E9', title:'Donation Accepted', body:'Robin Hood Army HYD accepted your Tech Summit donation. 80 plates will reach families tonight.', time:'4 days ago', unread:false },
+  { id:8, icon:'🔒', bg:'#FFEBEE', title:'Security Alert', body:'A new login was detected from Hyderabad, Telangana. If this was you, no action needed.', time:'5 days ago', unread:false },
+];
+
+function renderNotifications() {
+  const list = document.getElementById('notif-list');
+  if (!list) return;
+  list.innerHTML = notifications.map(n => `
+    <div class="notif-item ${n.unread?'unread':''}" onclick="markRead(${n.id})">
+      <div class="notif-icon-wrap" style="background:${n.bg}">${n.icon}</div>
+      <div style="flex:1">
+        <div class="notif-title">${n.title}${n.unread?'<span class="notif-dot" style="margin-left:6px"></span>':''}</div>
+        <div class="notif-body">${n.body}</div>
+        <div class="notif-time">${n.time}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function markRead(id) {
+  const n = notifications.find(x => x.id === id);
+  if (n) { n.unread = false; renderNotifications(); }
+}
+
+function markAllRead() {
+  notifications.forEach(n => n.unread = false);
+  renderNotifications();
+  toast('All notifications marked as read');
+}
+
+// ══════════════════════════════════════════════
+// HELP CENTER — FAQ TOGGLE
+// ══════════════════════════════════════════════
+function toggleFAQ(el) {
+  const ans = el.nextElementSibling;
+  const chev = el.querySelector('.faq-chevron');
+  const isOpen = ans.classList.contains('open');
+  document.querySelectorAll('.faq-a').forEach(a => a.classList.remove('open'));
+  document.querySelectorAll('.faq-chevron').forEach(c => c.classList.remove('open'));
+  if (!isOpen) { ans.classList.add('open'); chev.classList.add('open'); }
+}
+
+// ══════════════════════════════════════════════
+// CHATBOT (Static Mock)
+// ══════════════════════════════════════════════
+const botReplies = {
+  'track':      'You can track your order in real time from the Orders tab. Tap any active order to see live status and estimated arrival.',
+  'refund':     'Refunds are processed within 5-7 business days. UPI refunds appear within 48 hours. Need help with a specific order?',
+  'cancel':     'You can cancel within 5 minutes of placing an order for a full refund. After that, cancellation depends on whether the cook has started preparing.',
+  'report':     'Tap the Report button on your order within 2 hours of delivery. Our team reviews all reports within 24 hours.',
+  'payment':    'We accept Cash on Delivery, UPI (Google Pay, PhonePe, Paytm), and Credit/Debit Cards. All payments are secured with 256-bit encryption.',
+  'delivery':   'Most orders arrive in 30-45 minutes. You get real-time updates when the cook starts preparing and when it is out for delivery.',
+  'hello':      'Hi there! How can I help you today? Ask me about orders, payments, delivery, or cancellations.',
+  'hi':         'Hello! I am the HomeEats Support Assistant. How can I help you today?',
+  'default':    'Thanks for reaching out! Our support team is available 24/7. For urgent issues, call 1800-HOME-EATS. Anything else I can help with?'
+};
+
+function getBotReply(msg) {
+  const lower = msg.toLowerCase();
+  for (const key of Object.keys(botReplies)) {
+    if (key !== 'default' && lower.includes(key)) return botReplies[key];
+  }
+  return botReplies['default'];
+}
+
+function appendChatMsg(text, type) {
+  const msgs = document.getElementById('chat-messages');
+  if (!msgs) return;
+  const div = document.createElement('div');
+  div.className = 'chat-bubble ' + type;
+  div.textContent = text;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function sendChatMsg() {
+  const input = document.getElementById('chat-input');
+  if (!input) return;
+  const msg = input.value.trim();
+  if (!msg) return;
+  input.value = '';
+  const qr = document.getElementById('quick-replies');
+  if (qr) qr.style.display = 'none';
+  appendChatMsg(msg, 'user');
+  setTimeout(() => {
+    appendChatMsg('Typing...', 'bot');
+    setTimeout(() => {
+      const msgs = document.getElementById('chat-messages');
+      if (msgs && msgs.lastChild) msgs.removeChild(msgs.lastChild);
+      appendChatMsg(getBotReply(msg), 'bot');
+    }, 900);
+  }, 300);
+}
+
+function sendQuickReply(text) {
+  const input = document.getElementById('chat-input');
+  if (input) input.value = text;
+  sendChatMsg();
+}
+
+// ══════════════════════════════════════════════
+// PRIVACY: CHANGE PASSWORD
+// ══════════════════════════════════════════════
+function changePassword() {
+  const cur = document.getElementById('pw-current').value;
+  const nw = document.getElementById('pw-new').value;
+  const conf = document.getElementById('pw-confirm').value;
+  if (!cur || !nw || !conf) { toast('Please fill all password fields'); return; }
+  if (nw.length < 8) { toast('New password must be at least 8 characters'); return; }
+  if (nw !== conf) { toast('Passwords do not match'); return; }
+  document.getElementById('pw-current').value = '';
+  document.getElementById('pw-new').value = '';
+  document.getElementById('pw-confirm').value = '';
+  toast('Password updated successfully!');
+}
+
+
+</script>
+</body>
+</html>
